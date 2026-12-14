@@ -1,0 +1,19 @@
+{
+  "name": "혁스도쿠 · 얼굴 스도쿠",
+  "short_name": "혁스도쿠",
+  "description": "귀여운 얼굴로 즐기는 색깔 영역 로직 퍼즐",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8f2ea",
+  "theme_color": "#f8f2ea",
+  "icons": [
+    {
+      "src": "./assets/face.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,3857 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f2ea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="혁스도쿠" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="혁스도쿠 · 얼굴 스도쿠" />
+    <meta property="og:description" content="색깔당 1개, 행·열마다 1개, 인접 불가! 귀여운 얼굴 로직 퍼즐을 풀어보세요." />
+    <title>혁스도쿠 · 얼굴 스도쿠</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --bg-page: #f8f2ea;
+  --surface: #fffdf9;
+  --surface-soft: #f7efe5;
+  --text-primary: #634332;
+  --text-secondary: #987b69;
+  --border-warm: #e9dccd;
+  --border-lip: #decab6;
+  --shadow-soft: 0 4px 14px rgba(118, 86, 62, 0.09);
+  --shadow-btn: 0 5px 0 #e6d6c5, 0 8px 16px rgba(118, 86, 62, 0.14);
+  --accent-red: #df4e45;
+  --accent-coral: #f28482;
+  --accent-gold: #f0b429;
+  --accent-warm: #875d43;
+  --font-display: 'Jua', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-body: 'Gowun Dodum', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-pill: 999px;
+  --radius-card: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  /* Prevent Android pull-to-refresh while dragging X marks on the board */
+  overscroll-behavior: none;
+  /* Subtle handmade beige gingham check echoing the character's dress */
+  background-color: var(--bg-page);
+  background-image:
+    linear-gradient(90deg, rgba(212, 184, 152, 0.13) 50%, transparent 50%),
+    linear-gradient(rgba(212, 184, 152, 0.13) 50%, transparent 50%);
+  background-size: 32px 32px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(26px, env(safe-area-inset-bottom));
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 456px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Header Bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px 2px;
+}
+
+.icon-circle-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid #efe3d6;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 3px 0 #e5d5c4, var(--shadow-soft);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.icon-circle-btn:hover {
+  transform: translateY(-1px);
+}
+
+.icon-circle-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e5d5c4, 0 2px 6px rgba(118, 86, 62, 0.1);
+}
+
+.stats-group {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background: rgba(255, 253, 249, 0.78);
+  backdrop-filter: blur(4px);
+  padding: 5px 22px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(233, 220, 205, 0.85);
+  box-shadow: 0 3px 10px rgba(118, 86, 62, 0.06);
+}
+
+.stat-divider {
+  width: 1.5px;
+  height: 26px;
+  background: var(--border-warm);
+  border-radius: 2px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 400;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+/* Status Row: Region Silhouettes + Lives */
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-card {
+  background: var(--surface);
+  border: 1.5px solid #efe3d6;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 0 #eadccf, var(--shadow-soft);
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 5px 10px;
+}
+
+.region-indicators {
+  flex: 1;
+  justify-content: space-evenly;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.indicator-slot {
+  width: 26px;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  flex: 0 1 27px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.indicator-slot.is-placed {
+  transform: scale(1.16);
+}
+
+.face-silhouette,
+.face-token {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.face-silhouette--mask {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Die-cut cream/white sticker outline so dark hair stands out sharply on dark tiles */
+.face-token--sprite img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter:
+    drop-shadow(1.5px 0 0 #fffdf9)
+    drop-shadow(-1.5px 0 0 #fffdf9)
+    drop-shadow(0 1.5px 0 #fffdf9)
+    drop-shadow(0 -1.5px 0 #fffdf9)
+    drop-shadow(0 3px 3px rgba(68, 42, 24, 0.28));
+}
+
+.face-token--sprite.face-token--indicator img {
+  filter:
+    drop-shadow(0.9px 0 0 #fffdf9)
+    drop-shadow(-0.9px 0 0 #fffdf9)
+    drop-shadow(0 0.9px 0 #fffdf9)
+    drop-shadow(0 -0.9px 0 #fffdf9)
+    drop-shadow(0 1.5px 2px rgba(68, 42, 24, 0.22));
+}
+
+.face-token--photo {
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2.5px solid #fffdf9;
+  box-shadow: 0 2px 6px rgba(93, 66, 52, 0.28);
+  background: #fff;
+}
+
+.face-token--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lives-bar {
+  gap: 3px;
+  padding: 5px 11px;
+  flex-shrink: 0;
+}
+
+.life-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+}
+
+.life-icon.is-lost {
+  opacity: 0.22;
+  filter: grayscale(1);
+  transform: scale(0.82);
+}
+
+.life-icon.is-free {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  color: var(--accent-warm);
+  width: auto;
+  padding: 0 4px;
+}
+
+/* Collapsible Rules Strip */
+.rules-card {
+  background: var(--surface);
+  border: 1.5px solid #efe3d6;
+  border-radius: var(--radius-card);
+  box-shadow: 0 3px 0 #eadccf, var(--shadow-soft);
+  padding: 8px 9px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  overflow: hidden;
+  max-height: 120px;
+  opacity: 1;
+  transition: max-height 0.24s ease, opacity 0.2s ease, padding 0.24s ease, margin 0.24s ease, border-width 0.2s ease;
+}
+
+.rules-card.is-collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: -8px;
+  border-width: 0;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.rule-item {
+  background: var(--surface-soft);
+  border: 1.5px solid transparent;
+  border-radius: 13px;
+  padding: 6px 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.rule-item.is-rule-alert {
+  background: #fdeae8;
+  border-color: var(--accent-red);
+  animation: ruleShake 0.42s ease;
+}
+
+.rule-mini-grid {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 1.5px;
+}
+
+.rm {
+  border-radius: 2.5px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.rm-c1 {
+  background: #b08565;
+  color: #ffffff;
+}
+
+.rm-c2 {
+  background: #e5d2c0;
+  color: #6c4d3c;
+}
+
+.rm-c3 {
+  background: #d8c2ae;
+  color: #6c4d3c;
+}
+
+.rm-face {
+  background: #95cf9b;
+  color: #5d4234;
+  padding: 1px;
+  overflow: hidden;
+}
+
+.rm-face-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.rule-text {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+/* Clean Board Toolbar */
+.board-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.meta-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta-chip {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1.5px solid var(--border-warm);
+  border-radius: var(--radius-pill);
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 0 2px 0 #eadccf;
+}
+
+.meta-chip--timer {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-action-btn {
+  border: 1.5px solid var(--border-warm);
+  background: var(--surface);
+  color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #eadccf;
+  transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.mini-action-btn:hover:not(:disabled) {
+  background: #f5ebe0;
+}
+
+.mini-action-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #eadccf;
+}
+
+.mini-action-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Puzzle Board Frame + Floating Toast + Sparkle FX */
+.board-frame {
+  position: relative;
+  background: var(--surface);
+  border: 2px solid #efe2d3;
+  border-radius: 24px;
+  padding: 11px;
+  box-shadow: 0 6px 0 #e4d4c3, 0 12px 28px rgba(118, 86, 62, 0.13);
+}
+
+.toast-floating {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -10px) scale(0.95);
+  z-index: 20;
+  max-width: calc(100% - 28px);
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(99, 67, 50, 0.92);
+  color: #fffdf9;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 18px rgba(72, 46, 28, 0.24);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.toast-floating.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.toast-floating.is-error {
+  background: rgba(217, 68, 58, 0.95);
+}
+
+.toast-floating.is-good {
+  background: rgba(65, 144, 114, 0.95);
+}
+
+.puzzle-board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  gap: var(--cell-gap, 4px);
+  touch-action: none;
+  contain: layout style;
+}
+
+/* Tactile 3D Jelly Tiles with Smart Region-Boundary Seams */
+.board-cell {
+  position: relative;
+  border: none;
+  padding: 0;
+  border-top-left-radius: var(--r-tl, 8px);
+  border-top-right-radius: var(--r-tr, 8px);
+  border-bottom-right-radius: var(--r-br, 8px);
+  border-bottom-left-radius: var(--r-bl, 8px);
+  background-color: var(--region-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 42%, rgba(60, 35, 18, 0.08) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(70, 42, 22, 0.18);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  contain: layout style paint;
+  transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease;
+}
+
+/* Subtle crisp boundary accent where two different color regions meet */
+.board-cell.edge-top {
+  border-top: 1.5px solid rgba(255, 253, 249, 0.55);
+}
+.board-cell.edge-bottom {
+  border-bottom: 1.5px solid rgba(75, 45, 24, 0.22);
+}
+.board-cell.edge-left {
+  border-left: 1.5px solid rgba(255, 253, 249, 0.45);
+}
+.board-cell.edge-right {
+  border-right: 1.5px solid rgba(75, 45, 24, 0.18);
+}
+
+/* Subtle row/col tracking guide on hover */
+.board-cell.is-guide {
+  filter: brightness(1.07) saturate(1.05);
+}
+
+.board-cell:hover {
+  filter: brightness(1.1) saturate(1.06);
+}
+
+.board-cell:active {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(70, 42, 22, 0.16);
+}
+
+.board-cell.is-hint-pulse {
+  animation: hintPulse 0.85s ease 2;
+  box-shadow:
+    0 0 0 3px #ffd147,
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(70, 42, 22, 0.16);
+}
+
+.board-cell.is-conflict {
+  box-shadow:
+    0 0 0 3px var(--accent-red),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.72);
+  animation: shakeCell 0.36s ease;
+}
+
+.board-cell.is-wrong-flash {
+  animation: shakeCell 0.38s ease;
+  box-shadow: 0 0 0 3px var(--accent-red);
+}
+
+.cell-x {
+  width: 56%;
+  height: 56%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: popIn 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.cell-x svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.5px 1px rgba(72, 42, 22, 0.2));
+}
+
+.cell-x.is-auto {
+  opacity: 0.9;
+}
+
+.cell-face-wrap {
+  width: 90%;
+  height: 90%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: faceJellyPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.board-cell.is-victory-bounce .cell-face-wrap {
+  animation: victoryJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--v-delay, 0ms);
+}
+
+/* FX Layer (Sparkle Particles inside board frame) */
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 24px;
+  z-index: 15;
+}
+
+.sparkle-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sp-color, #ffe066);
+  box-shadow: 0 0 0 1.5px rgba(255, 253, 249, 0.9);
+  left: var(--sp-x, 50%);
+  top: var(--sp-y, 50%);
+  transform: translate(-50%, -50%);
+  animation: sparkleBurst 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Confetti Overlay */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 120;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -14px;
+  left: var(--cf-x, 50%);
+  width: var(--cf-w, 9px);
+  height: var(--cf-h, 13px);
+  border-radius: 3px;
+  background: var(--cf-color, #ffd147);
+  opacity: 0.95;
+  animation: confettiFall var(--cf-dur, 1.6s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--cf-delay, 0ms) forwards;
+}
+
+/* Bottom 3 Tactile 3D Pillow Buttons */
+.bottom-controls {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 28px;
+  padding: 6px 0 6px;
+}
+
+.action-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.action-circle-btn {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid #efe2d4;
+  background: linear-gradient(180deg, #ffffff 0%, #fcf7f1 100%);
+  box-shadow: var(--shadow-btn);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.12s ease;
+}
+
+.action-circle-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 #e6d6c5, 0 12px 20px rgba(118, 86, 62, 0.16);
+}
+
+.action-circle-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e6d6c5, 0 4px 10px rgba(118, 86, 62, 0.12);
+}
+
+.action-circle-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+  box-shadow: 0 3px 0 #ebe0d4;
+}
+
+.action-circle-btn.is-active-mode {
+  border-color: var(--accent-warm);
+  background: linear-gradient(180deg, #fffdf8 0%, #f9ede0 100%);
+  box-shadow: 0 5px 0 #cba88a, 0 0 0 4px rgba(135, 93, 67, 0.15);
+}
+
+.action-icon-wrap {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.action-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-red);
+  border: 2px solid #fffdf9;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px rgba(217, 68, 58, 0.35);
+}
+
+.action-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(58, 40, 28, 0.42);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  z-index: 100;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 392px;
+  background: var(--surface);
+  border: 2px solid #efe2d3;
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: 0 8px 0 #e2d1bf, 0 20px 46px rgba(58, 40, 28, 0.24);
+  animation: modalPop 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.modal-card--center {
+  text-align: center;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-section {
+  margin-top: 14px;
+}
+
+.section-subtitle {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.size-option-btn {
+  border: 1.5px solid var(--border-warm);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 10px 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 3px 0 #e5d5c4;
+  transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.size-option-btn small {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.size-option-btn:hover,
+.size-option-btn.is-current {
+  border-color: var(--accent-warm);
+  background: #f3e5d7;
+}
+
+.size-option-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e5d5c4;
+}
+
+.level-jump-row {
+  display: flex;
+  gap: 8px;
+}
+
+.level-input {
+  flex: 1;
+  border: 1.5px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: var(--text-primary);
+  background: #fff;
+  outline: none;
+}
+
+.level-input:focus {
+  border-color: var(--accent-warm);
+}
+
+.preset-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.btn-chip {
+  border: 1.5px solid var(--border-warm);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-chip:hover {
+  background: #efe2d6;
+}
+
+/* Settings controls */
+.setting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface-soft);
+  padding: 11px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.setting-row strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+
+.setting-row small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.toggle-switch {
+  appearance: none;
+  width: 44px;
+  height: 25px;
+  border-radius: 999px;
+  background: #d8cbc0;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.18s ease;
+}
+
+.toggle-switch:checked {
+  background: #5eafa7;
+}
+
+.toggle-switch:checked::after {
+  transform: translateX(19px);
+}
+
+.shape-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.shape-btn {
+  border: 1.5px solid var(--border-warm);
+  background: var(--surface-soft);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shape-btn.is-selected {
+  border-color: var(--accent-warm);
+  background: #efe2d6;
+}
+
+.photo-upload-row {
+  display: flex;
+  gap: 8px;
+}
+
+.upload-label {
+  flex: 1;
+  text-align: center;
+}
+
+.modal-footer-actions {
+  border-top: 1px solid var(--border-warm);
+  padding-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-secondary,
+.btn-ghost,
+.btn-danger-ghost {
+  border: none;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.12s ease;
+}
+
+.btn-primary {
+  background: var(--accent-warm);
+  color: #ffffff;
+  box-shadow: 0 4px 0 #66442f;
+}
+
+.btn-secondary {
+  background: #efe3d8;
+  color: var(--text-primary);
+  box-shadow: 0 4px 0 #d9c5b3;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid var(--border-warm);
+  color: var(--text-secondary);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--accent-red);
+  font-size: 12.5px;
+  padding: 6px 10px;
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translateY(2px);
+}
+
+/* Result Modal */
+.result-icon {
+  width: 78px;
+  height: 78px;
+  margin: 4px auto 10px;
+}
+
+.result-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.result-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.result-stats {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.result-stat-pill {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 14px;
+  padding: 7px 14px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.result-actions button {
+  flex: 1;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Keyframe Animations */
+@keyframes popIn {
+  0% {
+    transform: scale(0.42);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Elastic Squash & Stretch jelly pop for placed faces */
+@keyframes faceJellyPop {
+  0% {
+    transform: scale(0.35, 0.35) rotate(-8deg);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.16, 0.88) rotate(3deg);
+    opacity: 1;
+  }
+  72% {
+    transform: scale(0.94, 1.08) rotate(-1deg);
+  }
+  100% {
+    transform: scale(1, 1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes victoryJump {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-22%) scale(1.14, 0.92);
+  }
+  65% {
+    transform: translateY(4%) scale(0.95, 1.06);
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--sp-dx)), calc(-50% + var(--sp-dy))) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--cf-drift, 30px), 105vh, 0) rotate(var(--cf-rot, 540deg));
+    opacity: 0;
+  }
+}
+
+@keyframes shakeCell {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes ruleShake {
+  0%, 100% {
+    transform: translateX(0) scale(1);
+  }
+  20% {
+    transform: translateX(-3px) scale(1.03);
+  }
+  45% {
+    transform: translateX(3px) scale(1.03);
+  }
+  70% {
+    transform: translateX(-2px) scale(1.01);
+  }
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes modalPop {
+  0% {
+    transform: scale(0.91) translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .rules-card {
+    gap: 5px;
+    padding: 7px;
+  }
+  .rule-item {
+    padding: 5px;
+    gap: 5px;
+  }
+  .rule-mini-grid {
+    width: 28px;
+    height: 28px;
+  }
+  .rule-text {
+    font-size: 9.5px;
+  }
+  .mini-action-btn span {
+    display: none;
+  }
+  .bottom-controls {
+    gap: 18px;
+  }
+  .action-circle-btn {
+    width: 62px;
+    height: 62px;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <button id="btn-levels" class="icon-circle-btn" type="button" title="레벨 / 크기 선택" aria-label="레벨 선택">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="stats-group">
+          <div class="stat-item">
+            <span class="stat-label">레벨</span>
+            <span id="stat-level" class="stat-value">1</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">점수</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <button id="btn-settings" class="icon-circle-btn" type="button" title="설정" aria-label="설정">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Progress Silhouettes & Lives Bar -->
+      <section class="status-row" aria-label="진행 상황 및 목숨">
+        <div id="region-indicators" class="pill-card region-indicators"></div>
+        <div id="lives-bar" class="pill-card lives-bar" aria-label="남은 목숨"></div>
+      </section>
+
+      <!-- Collapsible Rules Strip (Highlights specific violated rule!) -->
+      <section id="rules-card" class="rules-card" aria-label="게임 규칙">
+        <div class="rule-item" data-rule="region">
+          <div class="rule-mini-grid rule-mini-grid--region" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-face"><img src="" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c2"></span>
+          </div>
+          <span class="rule-text">색깔당 얼굴<br />1개</span>
+        </div>
+
+        <div class="rule-item" data-rule="line">
+          <div class="rule-mini-grid rule-mini-grid--line" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2 rm-face"><img src="" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c2 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c2 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+          </div>
+          <span class="rule-text">행과 열마다<br />얼굴 1개</span>
+        </div>
+
+        <div class="rule-item" data-rule="adjacent">
+          <div class="rule-mini-grid rule-mini-grid--adj" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2 rm-face"><img src="" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+          </div>
+          <span class="rule-text">얼굴 인접<br />불가</span>
+        </div>
+      </section>
+
+      <!-- Clean Board Toolbar: Size + Timer on left, Controls on right -->
+      <div class="board-meta-bar">
+        <div class="meta-left">
+          <span id="board-size-badge" class="meta-chip">5 × 5</span>
+          <span id="timer-badge" class="meta-chip meta-chip--timer" aria-label="경과 시간">
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="11" r="6.5" />
+              <path d="M10 7.5V11l2.2 1.4M8 2.5h4" />
+            </svg>
+            <span id="timer-value">0:00</span>
+          </span>
+        </div>
+
+        <div class="meta-actions">
+          <button id="btn-toggle-rules" class="mini-action-btn" type="button" title="규칙 접기/펼치기" aria-expanded="true">
+            규칙 ▴
+          </button>
+          <button id="btn-undo" class="mini-action-btn" type="button" title="실행 취소 (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 7H3V4" />
+              <path d="M3.5 7A6.5 6.5 0 1 1 5 14.5" />
+            </svg>
+            <span>되돌리기</span>
+          </button>
+          <button id="btn-restart" class="mini-action-btn" type="button" title="현재 판 초기화">
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 5v4h-4" />
+              <path d="M15.5 9A6 6 0 1 0 14 14.2" />
+            </svg>
+            <span>초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Puzzle Board + Floating Toast + FX Layer -->
+      <section class="board-frame" aria-label="스도쿠 보드">
+        <div id="toast-floating" class="toast-floating" role="status" aria-live="polite"></div>
+        <div id="puzzle-board" class="puzzle-board" role="grid"></div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+      </section>
+
+      <!-- Bottom 3 Tactile 3D Pillow Action Buttons -->
+      <footer class="bottom-controls">
+        <div class="action-slot">
+          <button id="btn-mode" class="action-circle-btn" type="button" title="클릭 시 얼굴 바로 놓기 모드 전환">
+            <span id="btn-mode-icon" class="action-icon-wrap"></span>
+            <span id="badge-remaining" class="action-badge">5</span>
+          </button>
+          <span id="label-mode" class="action-label">스마트 탭</span>
+        </div>
+
+        <div class="action-slot">
+          <button id="btn-hint" class="action-circle-btn" type="button" title="정답 얼굴 1개 표시">
+            <span class="action-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="38" height="38">
+                <circle cx="32" cy="26" r="19" fill="#FFF4CC" opacity="0.7" />
+                <path d="M32 10c-9.5 0-16.5 6.9-16.5 16 0 6 3.2 10.3 6.5 13.8 1.3 1.4 2.1 3.1 2.4 5h15.2c.3-1.9 1.1-3.6 2.4-5 3.3-3.5 6.5-7.8 6.5-13.8C48.5 16.9 41.5 10 32 10z" fill="#FFD966" stroke="#8A5E3C" stroke-width="2.8" stroke-linejoin="round" />
+                <rect x="24" y="45" width="16" height="5.5" rx="2.7" fill="#E6D5C3" stroke="#8A5E3C" stroke-width="2.2" />
+                <rect x="26.5" y="51" width="11" height="4.5" rx="2.2" fill="#C9B29B" stroke="#8A5E3C" stroke-width="2" />
+                <path d="M25.5 23.5c1.1-3.3 3.4-5.2 6.8-5.7" fill="none" stroke="#FFFDF5" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="51" cy="14" r="3" fill="#F4A8B8" />
+                <circle cx="13" cy="17" r="2.2" fill="#95CF9B" />
+              </svg>
+            </span>
+            <span id="badge-hints" class="action-badge">2</span>
+          </button>
+          <span class="action-label">힌트</span>
+        </div>
+
+        <div class="action-slot">
+          <button id="btn-eliminate" class="action-circle-btn" type="button" title="오답 칸 자동 X 제거">
+            <span class="action-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="38" height="38">
+                <rect x="13" y="13" width="38" height="38" rx="12" fill="#F9E5DE" stroke="#8A5E3C" stroke-width="2.8" />
+                <path d="M24 24 L40 40 M40 24 L24 40" stroke="#D9534F" stroke-width="5.2" stroke-linecap="round" />
+                <path d="M49 9l1.4 3.4L54 13.8l-3.6 1.4L49 18.6l-1.4-3.4-3.6-1.4 3.6-1.4z" fill="#FFD147" stroke="#8A5E3C" stroke-width="1.3" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span id="badge-elim" class="action-badge">2</span>
+          </button>
+          <span class="action-label">오답 제거</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Fullscreen Confetti Overlay -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <!-- Level & Board Size Modal -->
+    <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="levels-title">레벨 및 보드 크기</h2>
+          <button class="modal-close" data-close-modal="modal-levels" type="button" aria-label="닫기">×</button>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">원하는 크기로 바로 플레이</div>
+          <div id="size-picker" class="size-grid"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">레벨 바로 이동 (현재 최고 레벨: <span id="highest-level-label">1</span>)</div>
+          <div class="level-jump-row">
+            <input id="input-level-jump" type="number" min="1" max="999" value="1" class="level-input" />
+            <button id="btn-level-jump" type="button" class="btn-primary">이동</button>
+          </div>
+          <div class="preset-levels">
+            <button type="button" class="btn-chip" data-jump-level="1">Lv.1 (5×5)</button>
+            <button type="button" class="btn-chip" data-jump-level="6">Lv.6 (7×7)</button>
+            <button type="button" class="btn-chip" data-jump-level="15">Lv.15 (9×9)</button>
+            <button type="button" class="btn-chip" data-jump-level="199">Lv.199 (10×10)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">설정</h2>
+          <button class="modal-close" data-close-modal="modal-settings" type="button" aria-label="닫기">×</button>
+        </div>
+
+        <div class="modal-section setting-list">
+          <label class="setting-row">
+            <span>
+              <strong>자동 X 표시</strong>
+              <small>얼굴을 놓으면 같은 행·열·색깔·인접 칸 자동 X</small>
+            </span>
+            <input id="opt-auto-x" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="setting-row">
+            <span>
+              <strong>도전 모드 (목숨 3개)</strong>
+              <small>끄면 목숨 제한 없이 자유롭게 추리 가능</small>
+            </span>
+            <input id="opt-strict-mode" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="setting-row">
+            <span>
+              <strong>효과음</strong>
+              <small>부드러운 탭·정답·클리어 사운드</small>
+            </span>
+            <input id="opt-sound" type="checkbox" class="toggle-switch" checked />
+          </label>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">얼굴 스타일 / 다른 사진 교체</div>
+          <div class="shape-picker" id="shape-picker">
+            <button type="button" class="shape-btn" data-shape="character">캐릭터</button>
+            <button type="button" class="shape-btn" data-shape="circle">동그라미</button>
+            <button type="button" class="shape-btn" data-shape="squircle">네모</button>
+            <button type="button" class="shape-btn" data-shape="hexagon">육각형</button>
+          </div>
+
+          <div class="photo-upload-row">
+            <label class="btn-secondary upload-label">
+              다른 사진 선택
+              <input id="input-face-photo" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btn-reset-face" type="button" class="btn-ghost">기본 얼굴로</button>
+          </div>
+        </div>
+
+        <div class="modal-section modal-footer-actions">
+          <button id="btn-reset-save" type="button" class="btn-danger-ghost">저장 기록 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Game Over Modal -->
+    <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-card--center">
+        <div id="result-icon" class="result-icon"></div>
+        <h2 id="result-title" class="result-title">레벨 클리어!</h2>
+        <p id="result-desc" class="result-desc">모든 얼굴을 완벽하게 배치했어요.</p>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="result-actions">
+          <button id="btn-result-secondary" type="button" class="btn-secondary hidden">다시 하기</button>
+          <button id="btn-result-primary" type="button" class="btn-primary">다음 레벨</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+/**
+ * Cozy pastel palette inspired by the reference Cat Sudoku screenshot.
+ * Supports up to 10 distinct, high-contrast yet soft color regions.
+ */
+(function (root) {
+  'use strict';
+
+  const REGION_COLORS = [
+    { name: 'lavender',  bg: '#9B82D8', dark: '#7D62C2', soft: '#CFC1EE' },
+    { name: 'apricot',   bg: '#ECA268', dark: '#D68244', soft: '#F5D2B5' },
+    { name: 'mint',      bg: '#95CF9B', dark: '#6FB376', soft: '#CBE8CE' },
+    { name: 'teal',      bg: '#5EAFA7', dark: '#419088', soft: '#B0DCD8' },
+    { name: 'rose',      bg: '#DA83B2', dark: '#BE6092', soft: '#ECC2D9' },
+    { name: 'cocoa',     bg: '#9E6F49', dark: '#7E5331', soft: '#CEB49E' },
+    { name: 'sky',       bg: '#A2B8D8', dark: '#7D98C0', soft: '#D2DEEE' },
+    { name: 'indigo',    bg: '#5572AC', dark: '#3D578E', soft: '#ACBADE' },
+    { name: 'honey',     bg: '#DEC064', dark: '#C2A03E', soft: '#EFE0B2' },
+    { name: 'blush',     bg: '#E8B1CC', dark: '#CF8CAE', soft: '#F4D8E6' },
+  ];
+
+  root.HyukPalette = {
+    REGION_COLORS,
+    getRegionColor(regionId) {
+      return REGION_COLORS[regionId % REGION_COLORS.length];
+    },
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * Modular Face Avatar Renderer.
+ * Defaults to the transparent pixel-art character face (`data:image/png;base64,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`)
+ * with matching bow-and-head silhouette masks in the top progress bar.
+ * Users can also switch back to geometric shapes or upload another photo in Settings.
+ */
+(function (root) {
+  'use strict';
+
+  const DEFAULT_FACE_IMAGE_URL = 'data:image/png;base64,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';
+  const DEFAULT_SILHOUETTE_MASK_URL =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEvUlEQVR42u2bT6wdUxzHP+fM9L2npSivighJEyFFBEVe/QsWSCwkSohoF410wQYrEYmIhYU/FYnYiIilsGAhgogmbKRLGguUNGjyGukrT3vvnZ/F/E6czJ2ZO9N758494/2SydzkzTtzfr/f9/z+jxERWiYLmJK/C5A09fK4RcaNMj+o8GykQpi4tkxLCDAeM68DW4G+CsTRAJgDPtFn8tbwURIMAhzz5wOXAg8A55U8vx44APwAHPH+XyZ1/qZNkd4fA74ENqm2i66bgP3A/brfeVVcrGtl7/VIRKZ5RXq9ISJHRKQnIomUUyIiJ0XkNxF5VtfZIyLfi8i3IvKdiNyXeYetuqd4SlY+a9EvAxZVw6bCkYmALcDD+vteXcPR08DNwDLwovfepA0jmHVrvpVfAN4BbgfO0edMVbBmnk08e+CEfAzYC3wNHMoY28YFYAos8qvAdcCqGrQdY7wj0ctmkJV42o6BfYqEo6PcbBMIuB4419PM28DmDCJsDc3XMmlAT9d/H3hIj8ygKTdoPWbm1ZfvA27MPDfI8QJNudhIr4Um4wDH9EChdy3woUp/S4Zh2zDTRUjoNyUA4523nWp9LwAuYnbIIXLiAnBW9WpgowYzd3qGqK3gKrvHP4FfJ50L+IbrG2C7Z31NCzDPo74q9TngJd1bfxKhsIN9DHwFXOkFMfGMMO/TMeBkFYTbGknTVg1iltTCRg25snHzDNFg6Hngn5zMsdYRcGd+PfCT+vOkZgQ3bXKB0lFgj3qnsRAwD1wFbAiAebwiyybgA0XsmUV7thXS1u2ajp7WYATX1FE4oSn3U7r3uC4CBDjeculs3KhwnXqCQR0EOJhfCNzTRC1uischAe7SVHoo/S4ygrFK7Qmtx/UDRYHLQyKNXZaydQJbYkT2ArtzipUhUqJeodIRcBC5G7jGK1+HTJa0wjwUu9gCaQlwepMNiRY8wg7gcy9JMlkBOMlsBD4FbuiI9vHK61dkEZBn2NYBtypkJBC/X7VG8HcVGyDASsCub1QrrlIcYDuk+ZnrDK0JYJYFYDoulKGmqi0wgF1lfqhcbr27AJcDHwNnjKqkBOoFFrNKjzOMLgJ3dFDzCfAj8Bbwl9/Cyx6BnhYRuhQDJAr9w8DLyl+hDZjTWLlL0R+kEyYfaZSb6wVcre8gaTV1ddzZmxnT/mvAK3kTZzbD6B/AC/xXTu4CApY9D8Co1phRN7EMnB1wMuQUepy0U32oaMwuLw5Y7QgCDHAWaZeoVycUNoEbQYfan4FdXmAndbrDE5vDazHcPQy8e6rJ0ELgKLCknaGo7giboweBL6qOms2Y2zOk80FPVkFxEQIOkA4YhHYUnAD2k84Y21MVgCUtjoZ6DDZUnVmwJZI8SDpqYgI0iJWRa0taSc8A79WY6Z8l6lW1XXbE1OcgwCZIAjwOvFll/7bi+GtI0R/AJcAt43iBLtQAVv7PVWFblbe1sviaALpNZhwB2MAFJON6gYScdnIgWhdgmyZ0m8tqHHHJZNUS6dcffV1wEJj23ec5K2WlvbggmuoBjwC3BW4D5kg/m/lMs9uhvCYugD6kX15drMKICDcgehT4Hfgl7/shMwNfj7dKcd2RkoCRkKvpfwGcO+mD0ELsMQAAAABJRU5ErkJggg==';
+
+  const SHAPE_STYLES = {
+    character: '캐릭터 얼굴',
+    circle: '동그라미',
+    squircle: '둥근 네모',
+    hexagon: '육각형',
+  };
+
+  let customImageUrl = null;
+  let shapeStyle = 'character';
+  let version = 0;
+
+  function setCustomImage(dataUrlOrPath) {
+    customImageUrl = dataUrlOrPath || null;
+    version++;
+  }
+
+  function getCustomImage() {
+    return customImageUrl;
+  }
+
+  function setShapeStyle(style) {
+    if (SHAPE_STYLES[style]) {
+      shapeStyle = style;
+      version++;
+    }
+  }
+
+  function getShapeStyle() {
+    return shapeStyle;
+  }
+
+  function getVersion() {
+    return version;
+  }
+
+  /**
+   * Returns HTML markup for the active face token (placed on board, status bar active, or button).
+   * @param {'board'|'indicator'|'button'|'mini'} variant
+   */
+  function renderFaceMarkup(variant = 'board') {
+    if (customImageUrl) {
+      return `
+        <span class="face-token face-token--photo face-token--${variant}">
+          <img src="${customImageUrl}" alt="얼굴" draggable="false" />
+        </span>
+      `;
+    }
+
+    if (shapeStyle === 'character') {
+      return `
+        <span class="face-token face-token--sprite face-token--${variant}">
+          <img src="${DEFAULT_FACE_IMAGE_URL}" alt="얼굴" draggable="false" />
+        </span>
+      `;
+    }
+
+    // Geometric placeholder head shapes (optional fallback in Settings)
+    let headShapeSvg = '';
+    if (shapeStyle === 'squircle') {
+      headShapeSvg = `<rect x="11" y="11" width="42" height="42" rx="14" fill="#FFE0BD" stroke="#5D4234" stroke-width="3.2"/>`;
+    } else if (shapeStyle === 'hexagon') {
+      headShapeSvg = `<polygon points="32,8 53,20 53,44 32,56 11,44 11,20" stroke-linejoin="round" fill="#FFE0BD" stroke="#5D4234" stroke-width="3.2"/>`;
+    } else {
+      headShapeSvg = `<circle cx="32" cy="32" r="22" fill="#FFE0BD" stroke="#5D4234" stroke-width="3.2"/>`;
+    }
+
+    const wink = variant === 'button';
+    const rightEye = wink
+      ? `<path d="M37 29.5 Q40.5 26.5 44 29.5" fill="none" stroke="#5D4234" stroke-width="3" stroke-linecap="round"/>`
+      : `<circle cx="40.5" cy="29.5" r="2.8" fill="#5D4234"/>`;
+
+    return `
+      <span class="face-token face-token--shape face-token--${variant}" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="34" r="23" fill="rgba(93, 66, 52, 0.14)"/>
+          ${headShapeSvg}
+          <path d="M18 20 Q32 11 46 20" fill="none" stroke="#5D4234" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="19.5" cy="36" r="3.4" fill="#F29DA8" opacity="0.72"/>
+          <circle cx="44.5" cy="36" r="3.4" fill="#F29DA8" opacity="0.72"/>
+          <circle cx="23.5" cy="29.5" r="2.8" fill="#5D4234"/>
+          ${rightEye}
+          <path d="M25.5 39 Q32 45 38.5 39" fill="none" stroke="#5D4234" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </span>
+    `;
+  }
+
+  /**
+   * Returns markup for an unplaced region silhouette in the top status bar.
+   * When using the default character face, renders the exact bow-and-head silhouette tinted
+   * in that region's pastel color.
+   */
+  function renderSilhouetteMarkup(colorHex) {
+    if (!customImageUrl && shapeStyle === 'character') {
+      return `
+        <span
+          class="face-silhouette face-silhouette--mask"
+          aria-hidden="true"
+          style="background-color: ${colorHex}; -webkit-mask-image: url('${DEFAULT_SILHOUETTE_MASK_URL}'); mask-image: url('${DEFAULT_SILHOUETTE_MASK_URL}');"
+        ></span>
+      `;
+    }
+
+    let shapeEl = `<circle cx="32" cy="32" r="22" fill="${colorHex}"/>`;
+    if (shapeStyle === 'squircle') {
+      shapeEl = `<rect x="11" y="11" width="42" height="42" rx="14" fill="${colorHex}"/>`;
+    } else if (shapeStyle === 'hexagon') {
+      shapeEl = `<polygon points="32,8 53,20 53,44 32,56 11,44 11,20" stroke-linejoin="round" fill="${colorHex}"/>`;
+    }
+
+    return `
+      <span class="face-silhouette" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          ${shapeEl}
+          <circle cx="24" cy="30" r="2.2" fill="rgba(255,255,255,0.45)"/>
+          <circle cx="40" cy="30" r="2.2" fill="rgba(255,255,255,0.45)"/>
+          <path d="M26 39 Q32 43.5 38 39" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+    `;
+  }
+
+  root.HyukAvatar = {
+    DEFAULT_FACE_IMAGE_URL,
+    SHAPE_STYLES,
+    setCustomImage,
+    getCustomImage,
+    setShapeStyle,
+    getShapeStyle,
+    getVersion,
+    renderFaceMarkup,
+    renderSilhouetteMarkup,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * Lightweight Web Audio API sound effects (no external audio assets required).
+ */
+(function (root) {
+  'use strict';
+
+  let ctx = null;
+  let enabled = true;
+
+  function ensureContext() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AudioCtx = root.AudioContext || root.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+    const audio = ensureContext();
+    if (!audio) return;
+
+    const now = audio.currentTime + delay;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(audio.destination);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  root.HyukSound = {
+    setEnabled(val) {
+      enabled = Boolean(val);
+    },
+    isEnabled() {
+      return enabled;
+    },
+    playMarkX() {
+      playTone(340, 0.055, 'triangle', 0.05);
+    },
+    playClear() {
+      playTone(250, 0.05, 'sine', 0.04);
+    },
+    playPlaceFace() {
+      playTone(523.25, 0.09, 'sine', 0.08, 0);
+      playTone(659.25, 0.11, 'sine', 0.07, 0.045);
+    },
+    playMistake() {
+      playTone(220, 0.13, 'sawtooth', 0.05, 0);
+      playTone(170, 0.18, 'sawtooth', 0.05, 0.09);
+    },
+    playHint() {
+      playTone(587.33, 0.08, 'sine', 0.07, 0);
+      playTone(880, 0.14, 'sine', 0.07, 0.07);
+    },
+    playWin() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => playTone(n, 0.22, 'sine', 0.09, idx * 0.09));
+    },
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * Persistent game progress & user preferences in localStorage.
+ */
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'hyuksudoku_save_v2';
+  const LEGACY_KEY = 'hyuksudoku_save_v1';
+
+  const DEFAULT_SAVE = {
+    level: 1,
+    score: 0,
+    highestLevel: 1,
+    settings: {
+      autoX: true,
+      strictMode: true,
+      sound: true,
+      rulesCollapsed: false,
+      shapeStyle: 'character',
+      customFaceImage: null,
+    },
+  };
+
+  function normalizeSave(parsed, forceCharacter = false) {
+    return {
+      level: Number.isInteger(parsed.level) && parsed.level >= 1 ? parsed.level : 1,
+      score: Number.isFinite(parsed.score) && parsed.score >= 0 ? parsed.score : 0,
+      highestLevel:
+        Number.isInteger(parsed.highestLevel) && parsed.highestLevel >= 1
+          ? parsed.highestLevel
+          : 1,
+      settings: {
+        ...DEFAULT_SAVE.settings,
+        ...(parsed.settings || {}),
+        ...(forceCharacter ? { shapeStyle: 'character' } : null),
+      },
+    };
+  }
+
+  function load() {
+    try {
+      const raw = root.localStorage.getItem(STORAGE_KEY);
+      if (raw) return normalizeSave(JSON.parse(raw), false);
+
+      const legacyRaw = root.localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) return normalizeSave(JSON.parse(legacyRaw), true);
+    } catch {
+      // Fallback to default save on storage/parse error
+    }
+    return {
+      ...DEFAULT_SAVE,
+      settings: { ...DEFAULT_SAVE.settings },
+    };
+  }
+
+  function save(data) {
+    try {
+      root.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function reset() {
+    try {
+      root.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    return {
+      ...DEFAULT_SAVE,
+      settings: { ...DEFAULT_SAVE.settings },
+    };
+  }
+
+  root.HyukStorage = {
+    DEFAULT_SAVE,
+    load,
+    save,
+    reset,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * High-Performance Puzzle Engine for HyukSudoku
+ * (1-piece per row/col/color-region, no 8-way adjacency, guaranteed unique solution).
+ * Uses bitmask MRV backtracking, O(1) leaf connectivity pruning, and reusable typed buffers.
+ */
+(function (root) {
+  'use strict';
+
+  const MAX_N = 10;
+  const MAX_CELLS = MAX_N * MAX_N;
+  const DIRS_R = [-1, 1, 0, 0];
+  const DIRS_C = [0, 0, -1, 1];
+  // Bitmask of columns within distance <= 1 of column c (safe for c = 0 without negative shifts)
+  const ADJ_COL_MASK = new Int32Array([0x3, 0x7, 0xe, 0x1c, 0x38, 0x70, 0xe0, 0x1c0, 0x380, 0x700]);
+
+  // Reusable scratch buffers (safe because engine functions are synchronous & single-threaded)
+  const visitMarks = new Uint32Array(MAX_CELLS);
+  const dfsStack = new Int16Array(MAX_CELLS);
+  let visitStamp = 0;
+
+  // Reusable frontier dedup stamps for growRegions
+  const frontierMarks = new Uint32Array(MAX_N * MAX_CELLS);
+  let frontierStamp = 0;
+
+  // Seeded PRNG (Mulberry32) for deterministic level generation
+  function createRng(seed) {
+    let a = (seed >>> 0) || 1;
+    return function next() {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng, len = arr.length) {
+    for (let i = len - 1; i > 0; i--) {
+      const j = (rng() * (i + 1)) | 0;
+      const tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  /**
+   * Generate a valid solution: `sol[row] = col`, unique cols, |sol[r] - sol[r-1]| >= 2.
+   */
+  function generateValidSolution(n, rng) {
+    const sol = new Array(n).fill(-1);
+    const colOrder = Array.from({ length: n }, () => new Int8Array(n));
+
+    function backtrack(row, usedColMask) {
+      if (row === n) return true;
+      const prevCol = row > 0 ? sol[row - 1] : -10;
+      const cands = colOrder[row];
+      let count = 0;
+
+      for (let c = 0; c < n; c++) {
+        if (usedColMask & (1 << c)) continue;
+        const diff = c - prevCol;
+        if (diff >= -1 && diff <= 1) continue;
+        cands[count++] = c;
+      }
+
+      shuffle(cands, rng, count);
+      for (let i = 0; i < count; i++) {
+        const c = cands[i];
+        sol[row] = c;
+        if (backtrack(row + 1, usedColMask | (1 << c))) return true;
+      }
+      sol[row] = -1;
+      return false;
+    }
+
+    if (!backtrack(0, 0)) {
+      throw new Error(`No valid solution exists for board size ${n}`);
+    }
+    return sol;
+  }
+
+  /**
+   * Check whether `regionId` remains 4-connected if (skipR, skipC) is removed.
+   * Uses an O(1) leaf-node shortcut and zero-allocation stamp-based DFS.
+   */
+  function isRegionConnectedWithout(regions, n, regionId, skipR, skipC) {
+    // Fast path: count how many 4-neighbors of (skipR, skipC) belong to regionId.
+    // If <= 1 neighbor is in regionId, removing a leaf (or isolated cell) cannot disconnect it!
+    let sameNeighbors = 0;
+    let startIdx = -1;
+    for (let d = 0; d < 4; d++) {
+      const nr = skipR + DIRS_R[d];
+      const nc = skipC + DIRS_C[d];
+      if (nr >= 0 && nr < n && nc >= 0 && nc < n && regions[nr][nc] === regionId) {
+        sameNeighbors++;
+        startIdx = nr * n + nc;
+      }
+    }
+    if (sameNeighbors === 0) return false; // removing the only cell of the region
+    if (sameNeighbors === 1) return true;  // leaf cell: always safe to remove
+
+    let total = 0;
+    for (let r = 0; r < n; r++) {
+      const row = regions[r];
+      for (let c = 0; c < n; c++) {
+        if (row[c] === regionId) total++;
+      }
+    }
+    total--; // excluding (skipR, skipC)
+    if (total <= 1) return total === 1;
+
+    if (++visitStamp === 0xffffffff) {
+      visitMarks.fill(0);
+      visitStamp = 1;
+    }
+
+    const stamp = visitStamp;
+    const skipIdx = skipR * n + skipC;
+    visitMarks[skipIdx] = stamp;
+    visitMarks[startIdx] = stamp;
+
+    let top = 0;
+    dfsStack[top++] = startIdx;
+    let count = 0;
+
+    while (top > 0) {
+      const idx = dfsStack[--top];
+      count++;
+      const r = (idx / n) | 0;
+      const c = idx - r * n;
+
+      if (r > 0) {
+        const nIdx = idx - n;
+        if (visitMarks[nIdx] !== stamp && regions[r - 1][c] === regionId) {
+          visitMarks[nIdx] = stamp;
+          dfsStack[top++] = nIdx;
+        }
+      }
+      if (r + 1 < n) {
+        const nIdx = idx + n;
+        if (visitMarks[nIdx] !== stamp && regions[r + 1][c] === regionId) {
+          visitMarks[nIdx] = stamp;
+          dfsStack[top++] = nIdx;
+        }
+      }
+      if (c > 0) {
+        const nIdx = idx - 1;
+        if (visitMarks[nIdx] !== stamp && regions[r][c - 1] === regionId) {
+          visitMarks[nIdx] = stamp;
+          dfsStack[top++] = nIdx;
+        }
+      }
+      if (c + 1 < n) {
+        const nIdx = idx + 1;
+        if (visitMarks[nIdx] !== stamp && regions[r][c + 1] === regionId) {
+          visitMarks[nIdx] = stamp;
+          dfsStack[top++] = nIdx;
+        }
+      }
+    }
+
+    return count === total;
+  }
+
+  /**
+   * Grow N connected color regions from the N solution cells using flat indices & O(1) swap-pop.
+   */
+  function growRegions(n, solution, rng) {
+    const regions = Array.from({ length: n }, () => new Array(n).fill(-1));
+    const frontier = Array.from({ length: n }, () => []);
+    const sizes = new Int16Array(n);
+    const weights = new Float64Array(n);
+    const activeIds = new Int8Array(n);
+    const activeWeights = new Float64Array(n);
+
+    if (++frontierStamp === 0xffffffff) {
+      frontierMarks.fill(0);
+      frontierStamp = 1;
+    }
+    const fStamp = frontierStamp;
+    const totalCells = n * n;
+
+    for (let i = 0; i < n; i++) {
+      sizes[i] = 1;
+      const roll = rng();
+      if (roll < 0.16) weights[i] = 0.08;
+      else if (roll < 0.72) weights[i] = 1.0;
+      else weights[i] = 2.6;
+    }
+    if (n >= 6) {
+      weights[(rng() * n) | 0] = 0.04;
+    }
+
+    for (let r = 0; r < n; r++) {
+      regions[r][solution[r]] = r;
+    }
+
+    function addNeighbors(regionId, r, c) {
+      const f = frontier[regionId];
+      const base = regionId * totalCells;
+      for (let d = 0; d < 4; d++) {
+        const nr = r + DIRS_R[d];
+        const nc = c + DIRS_C[d];
+        if (nr >= 0 && nr < n && nc >= 0 && nc < n && regions[nr][nc] === -1) {
+          const idx = nr * n + nc;
+          if (frontierMarks[base + idx] !== fStamp) {
+            frontierMarks[base + idx] = fStamp;
+            f.push(idx);
+          }
+        }
+      }
+    }
+
+    for (let r = 0; r < n; r++) {
+      addNeighbors(r, r, solution[r]);
+    }
+
+    let remaining = totalCells - n;
+
+    while (remaining > 0) {
+      let activeCount = 0;
+      let totalWeight = 0;
+
+      for (let id = 0; id < n; id++) {
+        const f = frontier[id];
+        let writeIdx = 0;
+        for (let i = 0; i < f.length; i++) {
+          const idx = f[i];
+          const fr = (idx / n) | 0;
+          const fc = idx - fr * n;
+          if (regions[fr][fc] === -1) {
+            f[writeIdx++] = idx;
+          }
+        }
+        f.length = writeIdx;
+
+        if (writeIdx > 0) {
+          const w = weights[id] / (1 + sizes[id] * 0.12);
+          activeIds[activeCount] = id;
+          activeWeights[activeCount] = w;
+          activeCount++;
+          totalWeight += w;
+        }
+      }
+
+      if (activeCount === 0) break;
+
+      let pick = rng() * totalWeight;
+      let chosenId = activeIds[activeCount - 1];
+      for (let i = 0; i < activeCount; i++) {
+        pick -= activeWeights[i];
+        if (pick <= 0) {
+          chosenId = activeIds[i];
+          break;
+        }
+      }
+
+      const f = frontier[chosenId];
+      const cellIdx = (rng() * f.length) | 0;
+      const idx = f[cellIdx];
+      // O(1) swap-pop
+      f[cellIdx] = f[f.length - 1];
+      f.pop();
+
+      const nr = (idx / n) | 0;
+      const nc = idx - nr * n;
+      if (regions[nr][nc] !== -1) continue;
+
+      regions[nr][nc] = chosenId;
+      sizes[chosenId]++;
+      remaining--;
+      addNeighbors(chosenId, nr, nc);
+    }
+
+    return regions;
+  }
+
+  /**
+   * Bitmask MRV Exact Solver.
+   * Zero per-recursion array allocations; finds up to `maxSolutions` solutions.
+   */
+  function solvePuzzle(regions, maxSolutions = 2) {
+    const n = regions.length;
+    const regCounts = new Int16Array(n);
+    for (let r = 0; r < n; r++) {
+      const row = regions[r];
+      for (let c = 0; c < n; c++) {
+        regCounts[row[c]]++;
+      }
+    }
+
+    // Flat CSR-style layout for region cells: regStart[reg]..regStart[reg+1]
+    const regStart = new Int16Array(n + 1);
+    for (let reg = 0; reg < n; reg++) {
+      regStart[reg + 1] = regStart[reg] + regCounts[reg];
+    }
+    const total = regStart[n];
+    const cellRows = new Int8Array(total);
+    const cellCols = new Int8Array(total);
+    const cursor = regStart.slice(0, n);
+
+    // Also store flat region IDs per row for fast row forward-checking
+    const flatRegions = new Int8Array(n * n);
+    for (let r = 0; r < n; r++) {
+      const row = regions[r];
+      const rowOffset = r * n;
+      for (let c = 0; c < n; c++) {
+        const reg = row[c];
+        flatRegions[rowOffset + c] = reg;
+        const pos = cursor[reg]++;
+        cellRows[pos] = r;
+        cellCols[pos] = c;
+      }
+    }
+
+    const placement = new Int8Array(n).fill(-1);
+    const solutions = [];
+    const allMask = (1 << n) - 1;
+
+    function backtrack(placedCount, rowMask, colMask, regMask) {
+      if (solutions.length >= maxSolutions) return;
+      if (placedCount === n) {
+        solutions.push(Array.from(placement));
+        return;
+      }
+
+      // MRV: pick the unassigned region with fewest legal cells
+      let bestReg = -1;
+      let bestCount = 0x7fffffff;
+
+      for (let reg = 0; reg < n; reg++) {
+        if (regMask & (1 << reg)) continue;
+        const start = regStart[reg];
+        const end = regStart[reg + 1];
+        let count = 0;
+
+        for (let i = start; i < end; i++) {
+          const r = cellRows[i];
+          if (rowMask & (1 << r)) continue;
+          const c = cellCols[i];
+          if (colMask & (1 << c)) continue;
+          if (r > 0) {
+            const pc = placement[r - 1];
+            if (pc !== -1 && pc >= c - 1 && pc <= c + 1) continue;
+          }
+          if (r + 1 < n) {
+            const nc = placement[r + 1];
+            if (nc !== -1 && nc >= c - 1 && nc <= c + 1) continue;
+          }
+          count++;
+          if (count >= bestCount) break;
+        }
+
+        if (count === 0) return; // dead end
+        if (count < bestCount) {
+          bestCount = count;
+          bestReg = reg;
+          if (bestCount === 1) break;
+        }
+      }
+
+      // Forward check: every unused row must have at least one legal column
+      let remRows = allMask ^ rowMask;
+      while (remRows !== 0) {
+        const rBit = remRows & -remRows;
+        const r = 31 - Math.clz32(rBit);
+        remRows ^= rBit;
+
+        let availCols = allMask ^ colMask;
+        if (r > 0) {
+          const pc = placement[r - 1];
+          if (pc !== -1) availCols &= ~ADJ_COL_MASK[pc];
+        }
+        if (r + 1 < n) {
+          const nc = placement[r + 1];
+          if (nc !== -1) availCols &= ~ADJ_COL_MASK[nc];
+        }
+
+        const rowOffset = r * n;
+        let hasAny = false;
+        while (availCols !== 0) {
+          const cBit = availCols & -availCols;
+          const c = 31 - Math.clz32(cBit);
+          availCols ^= cBit;
+          if (!(regMask & (1 << flatRegions[rowOffset + c]))) {
+            hasAny = true;
+            break;
+          }
+        }
+        if (!hasAny) return;
+      }
+
+      // Branch over legal cells of bestReg
+      const nextRegMask = regMask | (1 << bestReg);
+      const start = regStart[bestReg];
+      const end = regStart[bestReg + 1];
+
+      for (let i = start; i < end; i++) {
+        const r = cellRows[i];
+        if (rowMask & (1 << r)) continue;
+        const c = cellCols[i];
+        if (colMask & (1 << c)) continue;
+        if (r > 0) {
+          const pc = placement[r - 1];
+          if (pc !== -1 && pc >= c - 1 && pc <= c + 1) continue;
+        }
+        if (r + 1 < n) {
+          const nc = placement[r + 1];
+          if (nc !== -1 && nc >= c - 1 && nc <= c + 1) continue;
+        }
+
+        placement[r] = c;
+        backtrack(placedCount + 1, rowMask | (1 << r), colMask | (1 << c), nextRegMask);
+        placement[r] = -1;
+        if (solutions.length >= maxSolutions) break;
+      }
+    }
+
+    backtrack(0, 0, 0, 0);
+    return solutions;
+  }
+
+  /**
+   * Mutate non-solution cells in `regions` to kill alternate solutions while preserving
+   * `targetSolution` and 4-connectivity of every region.
+   */
+  function repairToUnique(regions, targetSolution, rng, maxSteps = 45) {
+    const n = regions.length;
+    const diffRows = new Int8Array(n);
+    const neighborRegs = new Int8Array(4);
+
+    for (let step = 0; step < maxSteps; step++) {
+      const sols = solvePuzzle(regions, 2);
+      if (sols.length === 1) return true;
+      if (sols.length === 0) return false;
+
+      let firstMatchesTarget = true;
+      for (let r = 0; r < n; r++) {
+        if (sols[0][r] !== targetSolution[r]) {
+          firstMatchesTarget = false;
+          break;
+        }
+      }
+      const alt = firstMatchesTarget ? sols[1] : sols[0];
+
+      let diffCount = 0;
+      for (let r = 0; r < n; r++) {
+        if (targetSolution[r] !== alt[r]) {
+          diffRows[diffCount++] = r;
+        }
+      }
+      shuffle(diffRows, rng, diffCount);
+
+      let mutated = false;
+      for (let i = 0; i < diffCount && !mutated; i++) {
+        const r = diffRows[i];
+        const c = alt[r];
+        const oldReg = regions[r][c];
+
+        let nCount = 0;
+        for (let d = 0; d < 4; d++) {
+          const nr = r + DIRS_R[d];
+          const nc = c + DIRS_C[d];
+          if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+          const nReg = regions[nr][nc];
+          if (nReg !== oldReg) {
+            let dup = false;
+            for (let k = 0; k < nCount; k++) {
+              if (neighborRegs[k] === nReg) {
+                dup = true;
+                break;
+              }
+            }
+            if (!dup) neighborRegs[nCount++] = nReg;
+          }
+        }
+        if (nCount === 0) continue;
+        if (!isRegionConnectedWithout(regions, n, oldReg, r, c)) continue;
+
+        regions[r][c] = neighborRegs[(rng() * nCount) | 0];
+        mutated = true;
+      }
+
+      if (!mutated) {
+        const boundary = [];
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (targetSolution[r] === c) continue;
+            const oldReg = regions[r][c];
+            for (let d = 0; d < 4; d++) {
+              const nr = r + DIRS_R[d];
+              const nc = c + DIRS_C[d];
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n && regions[nr][nc] !== oldReg) {
+                boundary.push((r << 8) | (c << 4) | regions[nr][nc]);
+              }
+            }
+          }
+        }
+        shuffle(boundary, rng);
+        for (let i = 0; i < boundary.length; i++) {
+          const packed = boundary[i];
+          const r = packed >>> 8;
+          const c = (packed >>> 4) & 0xf;
+          const newReg = packed & 0xf;
+          if (isRegionConnectedWithout(regions, n, regions[r][c], r, c)) {
+            regions[r][c] = newReg;
+            mutated = true;
+            break;
+          }
+        }
+        if (!mutated) break;
+      }
+    }
+
+    return solvePuzzle(regions, 2).length === 1;
+  }
+
+  function permuteRegionIds(regions, rng) {
+    const n = regions.length;
+    const perm = new Int8Array(n);
+    for (let i = 0; i < n; i++) perm[i] = i;
+    shuffle(perm, rng, n);
+    for (let r = 0; r < n; r++) {
+      const row = regions[r];
+      for (let c = 0; c < n; c++) {
+        row[c] = perm[row[c]];
+      }
+    }
+    return regions;
+  }
+
+  function getBoardSizeForLevel(level) {
+    if (level <= 2) return 5;
+    if (level <= 5) return 6;
+    if (level <= 9) return 7;
+    if (level <= 14) return 8;
+    if (level <= 19) return 9;
+    return 10;
+  }
+
+  function generatePuzzle(size, seed = Date.now()) {
+    const n = Math.max(4, Math.min(MAX_N, Math.floor(size)));
+    const rng = createRng(seed);
+
+    for (let attempt = 0; attempt < 120; attempt++) {
+      const solution = generateValidSolution(n, rng);
+      const regions = growRegions(n, solution, rng);
+      if (repairToUnique(regions, solution, rng, 50)) {
+        permuteRegionIds(regions, rng);
+        return {
+          size: n,
+          regions,
+          solution,
+          seed,
+        };
+      }
+    }
+
+    throw new Error(`Failed to generate unique puzzle of size ${n}`);
+  }
+
+  /**
+   * Validate a player's current board placements against all 3 rules.
+   * Accepts either a 2D boolean grid `faceGrid[r][c]` or a flat Uint8Array where value === 2.
+   */
+  function evaluateBoard(regions, faceGrid, faceValue = true) {
+    const n = regions.length;
+    const faceR = [];
+    const faceC = [];
+    const faceReg = [];
+
+    if (ArrayBuffer.isView(faceGrid)) {
+      for (let r = 0; r < n; r++) {
+        const row = regions[r];
+        const base = r * n;
+        for (let c = 0; c < n; c++) {
+          if (faceGrid[base + c] === faceValue) {
+            faceR.push(r);
+            faceC.push(c);
+            faceReg.push(row[c]);
+          }
+        }
+      }
+    } else {
+      for (let r = 0; r < n; r++) {
+        const row = regions[r];
+        const fRow = faceGrid[r];
+        for (let c = 0; c < n; c++) {
+          if (fRow[c]) {
+            faceR.push(r);
+            faceC.push(c);
+            faceReg.push(row[c]);
+          }
+        }
+      }
+    }
+
+    const count = faceR.length;
+    const conflicts = new Set();
+    const reasons = new Set();
+
+    for (let i = 0; i < count; i++) {
+      const r1 = faceR[i];
+      const c1 = faceC[i];
+      const reg1 = faceReg[i];
+      for (let j = i + 1; j < count; j++) {
+        const r2 = faceR[j];
+        const c2 = faceC[j];
+        const reg2 = faceReg[j];
+
+        let bad = false;
+        if (r1 === r2) {
+          bad = true;
+          reasons.add('row');
+        }
+        if (c1 === c2) {
+          bad = true;
+          reasons.add('col');
+        }
+        if (reg1 === reg2) {
+          bad = true;
+          reasons.add('region');
+        }
+        if (Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1) {
+          bad = true;
+          reasons.add('adjacent');
+        }
+
+        if (bad) {
+          conflicts.add(`${r1},${c1}`);
+          conflicts.add(`${r2},${c2}`);
+        }
+      }
+    }
+
+    return {
+      faceCount: count,
+      conflicts,
+      reasons: Array.from(reasons),
+      isSolved: count === n && conflicts.size === 0,
+    };
+  }
+
+  /**
+   * Compute all cells automatically blocked by placing a face at (r, c).
+   */
+  function getBlockedCells(regions, r, c) {
+    const n = regions.length;
+    const targetReg = regions[r][c];
+    const blocked = [];
+
+    for (let rr = 0; rr < n; rr++) {
+      const row = regions[rr];
+      const sameRow = rr === r;
+      const nearRow = rr >= r - 1 && rr <= r + 1;
+      for (let cc = 0; cc < n; cc++) {
+        if (sameRow && cc === c) continue;
+        if (sameRow || cc === c || row[cc] === targetReg || (nearRow && cc >= c - 1 && cc <= c + 1)) {
+          blocked.push([rr, cc]);
+        }
+      }
+    }
+    return blocked;
+  }
+
+  /**
+   * Zero-allocation flat auto-X mask computation for the UI:
+   * fills `outMask[r * n + c] = 1` for every cell blocked by any placed face.
+   */
+  function fillAutoXMask(regions, flatGrid, faceValue, outMask) {
+    const n = regions.length;
+    outMask.fill(0);
+
+    let rowMask = 0;
+    let colMask = 0;
+    let regMask = 0;
+
+    // Pass 1: mark rows, cols, regions, and 8-neighbors of each face
+    for (let r = 0; r < n; r++) {
+      const base = r * n;
+      const row = regions[r];
+      for (let c = 0; c < n; c++) {
+        if (flatGrid[base + c] !== faceValue) continue;
+        rowMask |= 1 << r;
+        colMask |= 1 << c;
+        regMask |= 1 << row[c];
+
+        // Mark 8 neighbors directly
+        const rMin = r > 0 ? r - 1 : 0;
+        const rMax = r + 1 < n ? r + 1 : n - 1;
+        const cMin = c > 0 ? c - 1 : 0;
+        const cMax = c + 1 < n ? c + 1 : n - 1;
+        for (let rr = rMin; rr <= rMax; rr++) {
+          const rBase = rr * n;
+          for (let cc = cMin; cc <= cMax; cc++) {
+            outMask[rBase + cc] = 1;
+          }
+        }
+      }
+    }
+
+    if (rowMask === 0) return;
+
+    // Pass 2: mark cells matching blocked rows, cols, or regions (excluding face cells themselves)
+    for (let r = 0; r < n; r++) {
+      const base = r * n;
+      const row = regions[r];
+      const rowBlocked = (rowMask & (1 << r)) !== 0;
+      for (let c = 0; c < n; c++) {
+        const idx = base + c;
+        if (flatGrid[idx] === faceValue) {
+          outMask[idx] = 0;
+        } else if (
+          outMask[idx] === 1 ||
+          rowBlocked ||
+          (colMask & (1 << c)) !== 0 ||
+          (regMask & (1 << row[c])) !== 0
+        ) {
+          outMask[idx] = 1;
+        }
+      }
+    }
+  }
+
+  const api = {
+    createRng,
+    generateValidSolution,
+    generatePuzzle,
+    solvePuzzle,
+    evaluateBoard,
+    getBlockedCells,
+    fillAutoXMask,
+    getBoardSizeForLevel,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.HyukPuzzle = api;
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+
+/**
+ * Main Game Controller for HyukSudoku (Face Sudoku / Color Region Queens Puzzle).
+ * Optimized with flat typed arrays, granular dirty-checked DOM updates,
+ * O(1) drag coordinate mapping, region-seam rendering, sparkles, confetti, and live timer.
+ */
+(function (root) {
+  'use strict';
+
+  const Puzzle = root.HyukPuzzle;
+  const Palette = root.HyukPalette;
+  const Avatar = root.HyukAvatar;
+  const Sound = root.HyukSound;
+  const Storage = root.HyukStorage;
+
+  const MAX_LIVES = 3;
+  const CELL_EMPTY = 0;
+  const CELL_X = 1;
+  const CELL_FACE = 2;
+
+  const SIZE_OPTIONS = [
+    { size: 5, label: '입문' },
+    { size: 6, label: '쉬움' },
+    { size: 7, label: '보통' },
+    { size: 8, label: '어려움' },
+    { size: 9, label: '고수' },
+    { size: 10, label: '마스터' },
+  ];
+
+  const SPARKLE_COLORS = ['#FFE066', '#FFFDF9', '#F4A8B8', '#95CF9B', '#B8A4EA'];
+  const CONFETTI_COLORS = ['#FFD147', '#F28482', '#95CF9B', '#9B82D8', '#ECA268', '#A2B8D8', '#FFFDF9'];
+
+  const X_SVG =
+    '<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M10 10 L30 30 M30 10 L10 30" stroke="#FFFFFF" stroke-width="6.8" stroke-linecap="round"/>' +
+    '</svg>';
+
+  // Cozy warm pastel heart-cookie icon matching the pixel character palette
+  const LIFE_SVG =
+    '<svg viewBox="0 0 32 32" width="21" height="21" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<path d="M16 27.5s-9.8-6-11.8-12.1C2.8 11 5.6 6.5 10.1 6.5c2.6 0 4.6 1.4 5.9 3.4 1.3-2 3.3-3.4 5.9-3.4 4.5 0 7.3 4.5 5.9 8.9C25.8 21.5 16 27.5 16 27.5z" ' +
+    'fill="#F48B94" stroke="#8A5643" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle cx="11" cy="11.5" r="2" fill="#FFE6E9" opacity="0.85"/></svg>';
+
+  const GAME_OVER_SVG =
+    '<svg viewBox="0 0 64 64" width="68" height="68">' +
+    '<circle cx="32" cy="32" r="26" fill="#FDE8E6" stroke="#D9443A" stroke-width="3"/>' +
+    '<path d="M22 22 L42 42 M42 22 L22 42" stroke="#D9443A" stroke-width="5.5" stroke-linecap="round"/></svg>';
+
+  const MANUAL_X_HTML = `<span class="cell-x">${X_SVG}</span>`;
+  const AUTO_X_HTML = `<span class="cell-x is-auto">${X_SVG}</span>`;
+
+  // DOM References
+  const elLevel = document.getElementById('stat-level');
+  const elScore = document.getElementById('stat-score');
+  const elIndicators = document.getElementById('region-indicators');
+  const elLives = document.getElementById('lives-bar');
+  const elRulesCard = document.getElementById('rules-card');
+  const elBoard = document.getElementById('puzzle-board');
+  const elBoardSize = document.getElementById('board-size-badge');
+  const elTimerValue = document.getElementById('timer-value');
+  const elToast = document.getElementById('toast-floating');
+  const elFxLayer = document.getElementById('fx-layer');
+  const elConfettiLayer = document.getElementById('confetti-layer');
+
+  const btnLevels = document.getElementById('btn-levels');
+  const btnSettings = document.getElementById('btn-settings');
+  const btnToggleRules = document.getElementById('btn-toggle-rules');
+  const btnUndo = document.getElementById('btn-undo');
+  const btnRestart = document.getElementById('btn-restart');
+  const btnMode = document.getElementById('btn-mode');
+  const btnModeIcon = document.getElementById('btn-mode-icon');
+  const labelMode = document.getElementById('label-mode');
+  const badgeRemaining = document.getElementById('badge-remaining');
+  const btnHint = document.getElementById('btn-hint');
+  const badgeHints = document.getElementById('badge-hints');
+  const btnElim = document.getElementById('btn-eliminate');
+  const badgeElim = document.getElementById('badge-elim');
+
+  // Rule card map for targeted violation feedback
+  const ruleEls = {
+    region: elRulesCard.querySelector('[data-rule="region"]'),
+    line: elRulesCard.querySelector('[data-rule="line"]'),
+    adjacent: elRulesCard.querySelector('[data-rule="adjacent"]'),
+  };
+
+  // Modals
+  const modalLevels = document.getElementById('modal-levels');
+  const modalSettings = document.getElementById('modal-settings');
+  const modalResult = document.getElementById('modal-result');
+  const sizePicker = document.getElementById('size-picker');
+  const highestLevelLabel = document.getElementById('highest-level-label');
+  const inputLevelJump = document.getElementById('input-level-jump');
+  const btnLevelJump = document.getElementById('btn-level-jump');
+
+  const optAutoX = document.getElementById('opt-auto-x');
+  const optStrictMode = document.getElementById('opt-strict-mode');
+  const optSound = document.getElementById('opt-sound');
+  const shapePicker = document.getElementById('shape-picker');
+  const inputFacePhoto = document.getElementById('input-face-photo');
+  const btnResetFace = document.getElementById('btn-reset-face');
+  const btnResetSave = document.getElementById('btn-reset-save');
+
+  const resultIcon = document.getElementById('result-icon');
+  const resultTitle = document.getElementById('result-title');
+  const resultDesc = document.getElementById('result-desc');
+  const resultStats = document.getElementById('result-stats');
+  const btnResultPrimary = document.getElementById('btn-result-primary');
+  const btnResultSecondary = document.getElementById('btn-result-secondary');
+
+  // Persistent + Runtime State
+  let saveData = Storage.load();
+  const state = {
+    level: saveData.level,
+    score: saveData.score,
+    customSizeOverride: null,
+    puzzle: null,
+    grid: new Uint8Array(0),
+    lockedMask: new Uint8Array(0),
+    autoXMask: new Uint8Array(0),
+    regionSizes: new Int16Array(0),
+    lives: MAX_LIVES,
+    hintsLeft: 2,
+    elimLeft: 2,
+    directFaceMode: false,
+    history: [],
+    mistakes: 0,
+    elapsedSec: 0,
+    finished: false,
+    seedSalt: 0,
+  };
+
+  // Cached DOM nodes & dirty-check keys
+  let cellEls = [];
+  let indicatorEls = [];
+  let lastLivesKey = '';
+  let lastModeIconVersion = -1;
+  let lastHeaderKey = '';
+  let toastTimer = null;
+  let resultModalTimer = null;
+  let timerInterval = null;
+  let guideRow = -1;
+  let guideCol = -1;
+
+  // Drag-to-mark-X pointer tracking
+  const dragState = {
+    active: false,
+    pointerId: null,
+    moved: false,
+    paintAction: 0,
+    startIdx: -1,
+    visited: new Uint8Array(0),
+    snapshotTaken: false,
+    boardRect: null,
+  };
+
+  function formatTime(totalSec) {
+    const mins = (totalSec / 60) | 0;
+    const secs = String(totalSec % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
+  }
+
+  function startTimer() {
+    stopTimer();
+    elTimerValue.textContent = formatTime(state.elapsedSec);
+    timerInterval = setInterval(() => {
+      if (state.finished) return;
+      state.elapsedSec++;
+      elTimerValue.textContent = formatTime(state.elapsedSec);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function showToast(msg, tone = 'normal', durationMs = 2100) {
+    elToast.textContent = msg;
+    elToast.classList.toggle('is-error', tone === 'error');
+    elToast.classList.toggle('is-good', tone === 'good');
+    elToast.classList.add('is-visible');
+
+    if (toastTimer) clearTimeout(toastTimer);
+    if (durationMs > 0) {
+      toastTimer = setTimeout(() => {
+        elToast.classList.remove('is-visible');
+        toastTimer = null;
+      }, durationMs);
+    }
+  }
+
+  function flashRuleCard(ruleKey) {
+    const el = ruleEls[ruleKey];
+    if (!el) return;
+    el.classList.remove('is-rule-alert');
+    requestAnimationFrame(() => {
+      el.classList.add('is-rule-alert');
+      setTimeout(() => el.classList.remove('is-rule-alert'), 900);
+    });
+  }
+
+  function applyRulesCollapsedUi() {
+    const collapsed = Boolean(saveData.settings.rulesCollapsed);
+    elRulesCard.classList.toggle('is-collapsed', collapsed);
+    btnToggleRules.textContent = collapsed ? '규칙 ▾' : '규칙 ▴';
+    btnToggleRules.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function applySettingsToModules() {
+    Sound.setEnabled(saveData.settings.sound);
+    Avatar.setShapeStyle(saveData.settings.shapeStyle || 'character');
+    Avatar.setCustomImage(saveData.settings.customFaceImage || null);
+
+    optAutoX.checked = Boolean(saveData.settings.autoX);
+    optStrictMode.checked = Boolean(saveData.settings.strictMode);
+    optSound.checked = Boolean(saveData.settings.sound);
+
+    const activeShape = Avatar.getShapeStyle();
+    const btns = shapePicker.children;
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-selected', btns[i].dataset.shape === activeShape);
+    }
+    applyRulesCollapsedUi();
+  }
+
+  function persistSave() {
+    saveData.level = state.level;
+    saveData.score = state.score;
+    saveData.highestLevel = Math.max(saveData.highestLevel || 1, state.level);
+    Storage.save(saveData);
+  }
+
+  function recomputeAutoX() {
+    if (!state.puzzle) return;
+    if (!saveData.settings.autoX) {
+      state.autoXMask.fill(0);
+      return;
+    }
+    Puzzle.fillAutoXMask(state.puzzle.regions, state.grid, CELL_FACE, state.autoXMask);
+  }
+
+  function pushHistory() {
+    state.history.push({
+      grid: state.grid.slice(),
+      lockedMask: state.lockedMask.slice(),
+    });
+    if (state.history.length > 60) state.history.shift();
+    btnUndo.disabled = false;
+  }
+
+  function clearHoverGuide() {
+    if (guideRow === -1 && guideCol === -1) return;
+    const n = state.puzzle ? state.puzzle.size : 0;
+    if (guideRow >= 0 && guideRow < n) {
+      const base = guideRow * n;
+      for (let c = 0; c < n; c++) cellEls[base + c].classList.remove('is-guide');
+    }
+    if (guideCol >= 0 && guideCol < n) {
+      for (let r = 0; r < n; r++) cellEls[r * n + guideCol].classList.remove('is-guide');
+    }
+    guideRow = -1;
+    guideCol = -1;
+  }
+
+  function setHoverGuide(idx) {
+    if (state.finished || !state.puzzle || idx < 0) {
+      clearHoverGuide();
+      return;
+    }
+    const n = state.puzzle.size;
+    const r = (idx / n) | 0;
+    const c = idx - r * n;
+    if (r === guideRow && c === guideCol) return;
+
+    clearHoverGuide();
+    guideRow = r;
+    guideCol = c;
+    const base = r * n;
+    for (let cc = 0; cc < n; cc++) cellEls[base + cc].classList.add('is-guide');
+    for (let rr = 0; rr < n; rr++) cellEls[rr * n + c].classList.add('is-guide');
+  }
+
+  function spawnSparkles(idx) {
+    const n = state.puzzle.size;
+    const r = (idx / n) | 0;
+    const c = idx - r * n;
+    const xPct = ((c + 0.5) / n) * 100;
+    const yPct = ((r + 0.5) / n) * 100;
+
+    const frag = document.createDocumentFragment();
+    const dots = [];
+    const count = 7;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.45 - 0.22);
+      const dist = 22 + Math.random() * 20;
+      const dot = document.createElement('span');
+      dot.className = 'sparkle-dot';
+      dot.style.setProperty('--sp-x', `${xPct}%`);
+      dot.style.setProperty('--sp-y', `${yPct}%`);
+      dot.style.setProperty('--sp-dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+      dot.style.setProperty('--sp-dy', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+      dot.style.setProperty('--sp-color', SPARKLE_COLORS[i % SPARKLE_COLORS.length]);
+      dots.push(dot);
+      frag.appendChild(dot);
+    }
+    elFxLayer.appendChild(frag);
+    setTimeout(() => {
+      for (let i = 0; i < dots.length; i++) dots[i].remove();
+    }, 560);
+  }
+
+  function spawnConfetti() {
+    elConfettiLayer.textContent = '';
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 36; i++) {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      el.style.setProperty('--cf-x', `${(Math.random() * 96 + 2).toFixed(1)}%`);
+      el.style.setProperty('--cf-w', `${(7 + Math.random() * 5).toFixed(0)}px`);
+      el.style.setProperty('--cf-h', `${(10 + Math.random() * 6).toFixed(0)}px`);
+      el.style.setProperty('--cf-color', CONFETTI_COLORS[i % CONFETTI_COLORS.length]);
+      el.style.setProperty('--cf-drift', `${((Math.random() - 0.5) * 110).toFixed(0)}px`);
+      el.style.setProperty('--cf-rot', `${(320 + Math.random() * 440).toFixed(0)}deg`);
+      el.style.setProperty('--cf-dur', `${(1.3 + Math.random() * 0.8).toFixed(2)}s`);
+      el.style.setProperty('--cf-delay', `${(Math.random() * 280).toFixed(0)}ms`);
+      frag.appendChild(el);
+    }
+    elConfettiLayer.appendChild(frag);
+    setTimeout(() => {
+      elConfettiLayer.textContent = '';
+    }, 2400);
+  }
+
+  function startLevel(levelNum, sizeOverride = null, salt = 0) {
+    if (resultModalTimer) {
+      clearTimeout(resultModalTimer);
+      resultModalTimer = null;
+    }
+    clearHoverGuide();
+    elConfettiLayer.textContent = '';
+    elFxLayer.textContent = '';
+
+    state.level = Math.max(1, Math.floor(levelNum));
+    state.customSizeOverride = sizeOverride;
+    state.seedSalt = salt;
+
+    const size = sizeOverride || Puzzle.getBoardSizeForLevel(state.level);
+    const totalCells = size * size;
+    const seed = state.level * 104729 + size * 7919 + salt * 997 + 1337;
+
+    state.puzzle = Puzzle.generatePuzzle(size, seed);
+    state.grid = new Uint8Array(totalCells);
+    state.lockedMask = new Uint8Array(totalCells);
+    state.autoXMask = new Uint8Array(totalCells);
+    state.regionSizes = new Int16Array(size);
+
+    for (let r = 0; r < size; r++) {
+      const row = state.puzzle.regions[r];
+      for (let c = 0; c < size; c++) {
+        state.regionSizes[row[c]]++;
+      }
+    }
+
+    dragState.visited = new Uint8Array(totalCells);
+    state.lives = MAX_LIVES;
+    state.hintsLeft = size >= 8 ? 3 : 2;
+    state.elimLeft = 2;
+    state.history = [];
+    state.mistakes = 0;
+    state.elapsedSec = 0;
+    state.finished = false;
+
+    persistSave();
+    buildBoardAndIndicatorsDom();
+    renderAll();
+    startTimer();
+  }
+
+  function buildBoardAndIndicatorsDom() {
+    const n = state.puzzle.size;
+    const regions = state.puzzle.regions;
+
+    // 1. Build board cells with region-boundary seams & smart outer/inner corner radii
+    elBoard.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    elBoard.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+    const gap = n >= 9 ? 3 : n >= 7 ? 4 : 5;
+    const outerR = n >= 9 ? 8 : n >= 7 ? 10 : 13;
+    const innerR = n >= 9 ? 3 : 4;
+    elBoard.style.setProperty('--cell-gap', `${gap}px`);
+
+    const boardFrag = document.createDocumentFragment();
+    cellEls = new Array(n * n);
+
+    for (let r = 0; r < n; r++) {
+      const row = regions[r];
+      const base = r * n;
+      for (let c = 0; c < n; c++) {
+        const reg = row[c];
+        const color = Palette.getRegionColor(reg);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.idx = String(base + c);
+        btn.dataset.rendered = 'empty';
+        btn.style.setProperty('--region-bg', color.bg);
+        btn.setAttribute('aria-label', `${r + 1}행 ${c + 1}열`);
+
+        const sameT = r > 0 && regions[r - 1][c] === reg;
+        const sameB = r + 1 < n && regions[r + 1][c] === reg;
+        const sameL = c > 0 && row[c - 1] === reg;
+        const sameR = c + 1 < n && row[c + 1] === reg;
+
+        let cls = 'board-cell';
+        if (!sameT) cls += ' edge-top';
+        if (!sameB) cls += ' edge-bottom';
+        if (!sameL) cls += ' edge-left';
+        if (!sameR) cls += ' edge-right';
+        btn.className = cls;
+
+        btn.style.setProperty('--r-tl', `${!sameT && !sameL ? outerR : innerR}px`);
+        btn.style.setProperty('--r-tr', `${!sameT && !sameR ? outerR : innerR}px`);
+        btn.style.setProperty('--r-br', `${!sameB && !sameR ? outerR : innerR}px`);
+        btn.style.setProperty('--r-bl', `${!sameB && !sameL ? outerR : innerR}px`);
+
+        cellEls[base + c] = btn;
+        boardFrag.appendChild(btn);
+      }
+    }
+    elBoard.replaceChildren(boardFrag);
+
+    // 2. Build indicator slots once
+    const indFrag = document.createDocumentFragment();
+    indicatorEls = new Array(n);
+    for (let reg = 0; reg < n; reg++) {
+      const slot = document.createElement('div');
+      slot.className = 'indicator-slot';
+      slot.title = `색상 영역 ${reg + 1}`;
+      slot.dataset.state = '';
+      indicatorEls[reg] = slot;
+      indFrag.appendChild(slot);
+    }
+    elIndicators.replaceChildren(indFrag);
+  }
+
+  function renderCellVisual(idx, avatarVer, faceHtmlCache) {
+    const cellEl = cellEls[idx];
+    const val = state.grid[idx];
+    const isAutoX = val === CELL_EMPTY && state.autoXMask[idx] === 1;
+
+    if (val === CELL_FACE) {
+      const renderKey = `f:${avatarVer}`;
+      if (cellEl.dataset.rendered !== renderKey) {
+        cellEl.innerHTML = faceHtmlCache;
+        cellEl.dataset.rendered = renderKey;
+      }
+    } else if (val === CELL_X || isAutoX) {
+      const kind = isAutoX ? 'a' : 'm';
+      if (cellEl.dataset.rendered !== kind) {
+        cellEl.innerHTML = isAutoX ? AUTO_X_HTML : MANUAL_X_HTML;
+        cellEl.dataset.rendered = kind;
+      }
+    } else if (cellEl.dataset.rendered !== 'empty') {
+      cellEl.textContent = '';
+      cellEl.dataset.rendered = 'empty';
+    }
+  }
+
+  function renderHeader() {
+    const n = state.puzzle.size;
+    const key = `${state.level}:${state.score}:${n}`;
+    if (key === lastHeaderKey) return;
+    lastHeaderKey = key;
+    elLevel.textContent = String(state.level);
+    elScore.textContent = String(state.score);
+    elBoardSize.textContent = `${n} × ${n}`;
+  }
+
+  function renderLives() {
+    const strict = saveData.settings.strictMode;
+    const key = strict ? `s:${state.lives}` : 'free';
+    if (key === lastLivesKey) return;
+    lastLivesKey = key;
+
+    if (strict) {
+      let html = '';
+      for (let i = 0; i < MAX_LIVES; i++) {
+        html += `<span class="life-icon${i >= state.lives ? ' is-lost' : ''}">${LIFE_SVG}</span>`;
+      }
+      elLives.innerHTML = html;
+    } else {
+      elLives.innerHTML = '<span class="life-icon is-free">자유 모드 ∞</span>';
+    }
+  }
+
+  function renderIndicators(placedRegionMask, avatarVer) {
+    const n = state.puzzle.size;
+    let activeIndHtml = null;
+
+    for (let reg = 0; reg < n; reg++) {
+      const slot = indicatorEls[reg];
+      const isPlaced = (placedRegionMask & (1 << reg)) !== 0;
+      const key = `${isPlaced ? 1 : 0}:${avatarVer}`;
+      if (slot.dataset.state === key) continue;
+
+      slot.dataset.state = key;
+      slot.classList.toggle('is-placed', isPlaced);
+      if (isPlaced) {
+        if (activeIndHtml === null) activeIndHtml = Avatar.renderFaceMarkup('indicator');
+        slot.innerHTML = activeIndHtml;
+      } else {
+        slot.innerHTML = Avatar.renderSilhouetteMarkup(Palette.getRegionColor(reg).soft);
+      }
+    }
+  }
+
+  function renderBottomControls(remainingFaces, avatarVer) {
+    badgeRemaining.textContent = String(remainingFaces);
+    if (lastModeIconVersion !== avatarVer) {
+      lastModeIconVersion = avatarVer;
+      btnModeIcon.innerHTML = Avatar.renderFaceMarkup('button');
+    }
+    btnMode.classList.toggle('is-active-mode', state.directFaceMode);
+    labelMode.textContent = state.directFaceMode ? '얼굴 놓기 ON' : '스마트 탭';
+
+    const noMoves = state.finished || remainingFaces === 0;
+    badgeHints.textContent = String(state.hintsLeft);
+    btnHint.disabled = state.hintsLeft <= 0 || noMoves;
+
+    badgeElim.textContent = String(state.elimLeft);
+    btnElim.disabled = state.elimLeft <= 0 || noMoves;
+
+    btnUndo.disabled = state.history.length === 0 || state.finished;
+  }
+
+  function renderAll() {
+    const n = state.puzzle.size;
+    const total = n * n;
+    const avatarVer = Avatar.getVersion();
+
+    renderHeader();
+    renderLives();
+
+    let placedFaces = 0;
+    let placedRegionMask = 0;
+    for (let r = 0; r < n; r++) {
+      const row = state.puzzle.regions[r];
+      const base = r * n;
+      for (let c = 0; c < n; c++) {
+        if (state.grid[base + c] === CELL_FACE) {
+          placedFaces++;
+          placedRegionMask |= 1 << row[c];
+        }
+      }
+    }
+
+    renderIndicators(placedRegionMask, avatarVer);
+
+    const evalRes = Puzzle.evaluateBoard(state.puzzle.regions, state.grid, CELL_FACE);
+    const faceHtml = `<span class="cell-face-wrap">${Avatar.renderFaceMarkup('board')}</span>`;
+    const hasConflicts = evalRes.conflicts.size > 0;
+
+    for (let idx = 0; idx < total; idx++) {
+      if (hasConflicts) {
+        const r = (idx / n) | 0;
+        const c = idx - r * n;
+        cellEls[idx].classList.toggle('is-conflict', evalRes.conflicts.has(`${r},${c}`));
+      } else if (cellEls[idx].classList.contains('is-conflict')) {
+        cellEls[idx].classList.remove('is-conflict');
+      }
+      renderCellVisual(idx, avatarVer, faceHtml);
+    }
+
+    // Highlight violated rule card(s) in free mode
+    if (hasConflicts && !saveData.settings.strictMode) {
+      for (let i = 0; i < evalRes.reasons.length; i++) {
+        const reason = evalRes.reasons[i];
+        if (reason === 'row' || reason === 'col') flashRuleCard('line');
+        else if (reason === 'region') flashRuleCard('region');
+        else if (reason === 'adjacent') flashRuleCard('adjacent');
+      }
+    }
+
+    renderBottomControls(Math.max(0, n - placedFaces), avatarVer);
+
+    if (!state.finished && evalRes.isSolved) {
+      handleVictory();
+    }
+  }
+
+  function updateSingleXCell(idx) {
+    renderCellVisual(idx, Avatar.getVersion(), '');
+    btnUndo.disabled = state.history.length === 0 || state.finished;
+  }
+
+  function animateCells(indices, className, durationMs) {
+    for (let i = 0; i < indices.length; i++) {
+      const el = cellEls[indices[i]];
+      if (el) el.classList.remove(className);
+    }
+    requestAnimationFrame(() => {
+      for (let i = 0; i < indices.length; i++) {
+        const el = cellEls[indices[i]];
+        if (el) el.classList.add(className);
+      }
+      setTimeout(() => {
+        for (let i = 0; i < indices.length; i++) {
+          const el = cellEls[indices[i]];
+          if (el) el.classList.remove(className);
+        }
+      }, durationMs);
+    });
+  }
+
+  function diagnoseViolation(r, c) {
+    const n = state.puzzle.size;
+    const reg = state.puzzle.regions[r][c];
+    for (let rr = 0; rr < n; rr++) {
+      const base = rr * n;
+      for (let cc = 0; cc < n; cc++) {
+        if (rr === r && cc === c) continue;
+        if (state.grid[base + cc] !== CELL_FACE) continue;
+        if (Math.abs(rr - r) <= 1 && Math.abs(cc - c) <= 1) {
+          return { msg: '얼굴끼리 대각선·상하좌우로 인접할 수 없어요!', rule: 'adjacent' };
+        }
+        if (rr === r) {
+          return { msg: '같은 행에는 얼굴을 1개만 놓을 수 있어요!', rule: 'line' };
+        }
+        if (cc === c) {
+          return { msg: '같은 열에는 얼굴을 1개만 놓을 수 있어요!', rule: 'line' };
+        }
+        if (state.puzzle.regions[rr][cc] === reg) {
+          return { msg: '같은 색깔 영역에는 얼굴을 1개만 놓을 수 있어요!', rule: 'region' };
+        }
+      }
+    }
+    return { msg: '여기가 아니에요! 다른 논리로 좁혀보세요.', rule: null };
+  }
+
+  function attemptPlaceFace(idx) {
+    const n = state.puzzle.size;
+    const r = (idx / n) | 0;
+    const c = idx - r * n;
+    if (state.grid[idx] === CELL_FACE) return;
+
+    if (saveData.settings.strictMode) {
+      if (state.puzzle.solution[r] !== c) {
+        Sound.playMistake();
+        state.mistakes++;
+        state.lives = Math.max(0, state.lives - 1);
+        const diagnosis = diagnoseViolation(r, c);
+        pushHistory();
+        state.grid[idx] = CELL_X;
+        renderLives();
+        updateSingleXCell(idx);
+        animateCells([idx], 'is-wrong-flash', 420);
+        if (diagnosis.rule) flashRuleCard(diagnosis.rule);
+        showToast(diagnosis.msg, 'error', 2400);
+
+        if (state.lives <= 0) {
+          handleGameOver();
+        }
+        return;
+      }
+
+      pushHistory();
+      state.grid[idx] = CELL_FACE;
+      state.lockedMask[idx] = 1;
+      state.score += 10;
+      recomputeAutoX();
+      persistSave();
+      Sound.playPlaceFace();
+      spawnSparkles(idx);
+      renderAll();
+      return;
+    }
+
+    pushHistory();
+    state.grid[idx] = CELL_FACE;
+    recomputeAutoX();
+    Sound.playPlaceFace();
+    spawnSparkles(idx);
+    renderAll();
+  }
+
+  function handleCellTap(idx) {
+    if (state.finished) return;
+    const current = state.grid[idx];
+
+    if (current === CELL_FACE && saveData.settings.strictMode && state.lockedMask[idx] === 1) {
+      showToast('정답으로 확정된 얼굴이에요!', 'normal', 1500);
+      return;
+    }
+
+    if (current === CELL_EMPTY && state.autoXMask[idx] === 1) {
+      if (state.directFaceMode) {
+        attemptPlaceFace(idx);
+      } else {
+        showToast('이미 놓인 얼굴과 겹쳐서 놓을 수 없는 칸이에요.', 'normal', 1700);
+      }
+      return;
+    }
+
+    if (state.directFaceMode) {
+      if (current === CELL_FACE) {
+        pushHistory();
+        state.grid[idx] = CELL_EMPTY;
+        recomputeAutoX();
+        Sound.playClear();
+        renderAll();
+      } else {
+        attemptPlaceFace(idx);
+      }
+    } else if (current === CELL_EMPTY) {
+      pushHistory();
+      state.grid[idx] = CELL_X;
+      Sound.playMarkX();
+      updateSingleXCell(idx);
+    } else if (current === CELL_X) {
+      attemptPlaceFace(idx);
+    } else if (current === CELL_FACE) {
+      pushHistory();
+      state.grid[idx] = CELL_EMPTY;
+      recomputeAutoX();
+      Sound.playClear();
+      renderAll();
+    }
+  }
+
+  function handleRightClick(idx) {
+    if (state.finished) return;
+    const current = state.grid[idx];
+    if (current === CELL_FACE && saveData.settings.strictMode && state.lockedMask[idx] === 1) {
+      return;
+    }
+    if (current === CELL_EMPTY && state.autoXMask[idx] === 1) return;
+
+    pushHistory();
+    if (current === CELL_X) {
+      state.grid[idx] = CELL_EMPTY;
+      Sound.playClear();
+      updateSingleXCell(idx);
+    } else {
+      const wasFace = current === CELL_FACE;
+      state.grid[idx] = CELL_X;
+      Sound.playMarkX();
+      if (wasFace) {
+        recomputeAutoX();
+        renderAll();
+      } else {
+        updateSingleXCell(idx);
+      }
+    }
+  }
+
+  function useHint() {
+    if (state.finished || state.hintsLeft <= 0) return;
+    const n = state.puzzle.size;
+
+    if (!saveData.settings.strictMode) {
+      for (let r = 0; r < n; r++) {
+        const base = r * n;
+        const solC = state.puzzle.solution[r];
+        for (let c = 0; c < n; c++) {
+          const idx = base + c;
+          if (state.grid[idx] === CELL_FACE && c !== solC) {
+            pushHistory();
+            state.grid[idx] = CELL_X;
+            state.hintsLeft--;
+            recomputeAutoX();
+            Sound.playHint();
+            renderAll();
+            animateCells([idx], 'is-hint-pulse', 1700);
+            showToast('잘못 놓인 얼굴을 X로 수정했어요!', 'good', 2100);
+            return;
+          }
+        }
+      }
+    }
+
+    let bestIdx = -1;
+    let bestRegionSize = 0x7fffffff;
+    for (let r = 0; r < n; r++) {
+      const c = state.puzzle.solution[r];
+      const idx = r * n + c;
+      if (state.grid[idx] !== CELL_FACE) {
+        const rSize = state.regionSizes[state.puzzle.regions[r][c]];
+        if (rSize < bestRegionSize) {
+          bestRegionSize = rSize;
+          bestIdx = idx;
+        }
+      }
+    }
+    if (bestIdx === -1) return;
+
+    pushHistory();
+    state.grid[bestIdx] = CELL_FACE;
+    state.lockedMask[bestIdx] = 1;
+    state.hintsLeft--;
+    recomputeAutoX();
+    Sound.playHint();
+    spawnSparkles(bestIdx);
+    renderAll();
+    animateCells([bestIdx], 'is-hint-pulse', 1700);
+    showToast('정답 위치 1개를 알려드렸어요!', 'good', 2000);
+  }
+
+  function useEliminate() {
+    if (state.finished || state.elimLeft <= 0) return;
+    const n = state.puzzle.size;
+    const safeWrongs = [];
+
+    for (let r = 0; r < n; r++) {
+      const solC = state.puzzle.solution[r];
+      const base = r * n;
+      for (let c = 0; c < n; c++) {
+        if (c === solC) continue;
+        const idx = base + c;
+        if (state.grid[idx] === CELL_EMPTY && state.autoXMask[idx] === 0) {
+          safeWrongs.push(idx);
+        }
+      }
+    }
+
+    if (safeWrongs.length === 0) {
+      showToast('더 이상 제거할 빈 오답 칸이 없어요!', 'normal', 1900);
+      return;
+    }
+
+    for (let i = safeWrongs.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = safeWrongs[i];
+      safeWrongs[i] = safeWrongs[j];
+      safeWrongs[j] = tmp;
+    }
+    const countToMark = Math.min(safeWrongs.length, Math.max(3, (n / 2) | 0));
+    const marked = safeWrongs.slice(0, countToMark);
+
+    pushHistory();
+    for (let i = 0; i < countToMark; i++) {
+      state.grid[marked[i]] = CELL_X;
+      updateSingleXCell(marked[i]);
+    }
+    state.elimLeft--;
+    badgeElim.textContent = String(state.elimLeft);
+    btnElim.disabled = state.elimLeft <= 0;
+    Sound.playHint();
+    animateCells(marked, 'is-hint-pulse', 1700);
+    showToast(`오답 칸 ${countToMark}개를 X로 제거했어요!`, 'good', 2000);
+  }
+
+  function undo() {
+    if (state.history.length === 0 || state.finished) return;
+    const prev = state.history.pop();
+    state.grid = prev.grid;
+    state.lockedMask = prev.lockedMask;
+    recomputeAutoX();
+    Sound.playClear();
+    renderAll();
+  }
+
+  function handleVictory() {
+    state.finished = true;
+    stopTimer();
+    clearHoverGuide();
+
+    const n = state.puzzle.size;
+    const bonus = n * 15 + (state.mistakes === 0 ? 30 : 0);
+    state.score += bonus;
+    persistSave();
+    renderHeader();
+    Sound.playWin();
+
+    // Victory wave bounce across all placed faces + confetti shower
+    let waveIdx = 0;
+    for (let r = 0; r < n; r++) {
+      const base = r * n;
+      for (let c = 0; c < n; c++) {
+        const idx = base + c;
+        if (state.grid[idx] === CELL_FACE) {
+          cellEls[idx].style.setProperty('--v-delay', `${waveIdx * 55}ms`);
+          cellEls[idx].classList.add('is-victory-bounce');
+          waveIdx++;
+        }
+      }
+    }
+    spawnConfetti();
+
+    resultModalTimer = setTimeout(() => {
+      resultModalTimer = null;
+      resultIcon.innerHTML = Avatar.renderFaceMarkup('board');
+      resultTitle.textContent = `레벨 ${state.level} 클리어!`;
+      resultDesc.textContent =
+        state.mistakes === 0
+          ? '실수 없이 완벽하게 추리했어요!'
+          : '모든 얼굴을 정확히 배치했어요.';
+
+      resultStats.innerHTML =
+        `<span class="result-stat-pill">보너스 +${bonus}점</span>` +
+        `<span class="result-stat-pill">시간 ${formatTime(state.elapsedSec)}</span>`;
+
+      btnResultSecondary.textContent = '다시 플레이';
+      btnResultSecondary.classList.remove('hidden');
+      btnResultSecondary.onclick = () => {
+        closeModal(modalResult);
+        startLevel(state.level, state.customSizeOverride, state.seedSalt + 1);
+      };
+
+      btnResultPrimary.textContent = '다음 레벨';
+      btnResultPrimary.onclick = () => {
+        closeModal(modalResult);
+        startLevel(state.level + 1, state.customSizeOverride, 0);
+      };
+
+      openModal(modalResult);
+    }, 680);
+  }
+
+  function handleGameOver() {
+    state.finished = true;
+    stopTimer();
+    clearHoverGuide();
+
+    resultModalTimer = setTimeout(() => {
+      resultModalTimer = null;
+      resultIcon.innerHTML = GAME_OVER_SVG;
+      resultTitle.textContent = '목숨을 모두 사용했어요';
+      resultDesc.textContent = '목숨을 채우고 이어서 풀거나 처음부터 다시 도전할 수 있어요.';
+      resultStats.innerHTML = `<span class="result-stat-pill">레벨 ${state.level} (${state.puzzle.size}×${state.puzzle.size})</span>`;
+
+      btnResultSecondary.textContent = '처음부터 다시';
+      btnResultSecondary.classList.remove('hidden');
+      btnResultSecondary.onclick = () => {
+        closeModal(modalResult);
+        startLevel(state.level, state.customSizeOverride, state.seedSalt);
+      };
+
+      btnResultPrimary.textContent = '목숨 채우고 이어하기';
+      btnResultPrimary.onclick = () => {
+        closeModal(modalResult);
+        state.lives = MAX_LIVES;
+        state.finished = false;
+        renderAll();
+        startTimer();
+        showToast('목숨이 회복되었어요! 계속 풀어보세요.', 'good', 2000);
+      };
+
+      openModal(modalResult);
+    }, 360);
+  }
+
+  function openModal(modal) {
+    modal.classList.remove('hidden');
+  }
+
+  function closeModal(modal) {
+    modal.classList.add('hidden');
+  }
+
+  function buildSizePickerModal() {
+    const curSize = state.puzzle ? state.puzzle.size : 5;
+    sizePicker.innerHTML = SIZE_OPTIONS.map(
+      (item) =>
+        `<button type="button" class="size-option-btn${curSize === item.size ? ' is-current' : ''}" data-pick-size="${item.size}">` +
+        `${item.size} × ${item.size}<small>${item.label}</small></button>`
+    ).join('');
+    highestLevelLabel.textContent = String(saveData.highestLevel || 1);
+    inputLevelJump.value = String(state.level);
+  }
+
+  function getCellIdxFromRect(x, y, rect) {
+    const relX = x - rect.left;
+    const relY = y - rect.top;
+    if (relX < 0 || relY < 0 || relX >= rect.width || relY >= rect.height) return -1;
+    const n = state.puzzle.size;
+    const c = Math.min(n - 1, ((relX / rect.width) * n) | 0);
+    const r = Math.min(n - 1, ((relY / rect.height) * n) | 0);
+    return r * n + c;
+  }
+
+  function applyDragPaint(idx) {
+    if (state.finished || idx < 0 || dragState.visited[idx] === 1) return;
+    dragState.visited[idx] = 1;
+
+    const current = state.grid[idx];
+    if (current === CELL_FACE) return;
+    if (current === CELL_EMPTY && state.autoXMask[idx] === 1) return;
+
+    if (dragState.paintAction === CELL_X && current === CELL_EMPTY) {
+      if (!dragState.snapshotTaken) {
+        pushHistory();
+        dragState.snapshotTaken = true;
+      }
+      state.grid[idx] = CELL_X;
+      Sound.playMarkX();
+      updateSingleXCell(idx);
+    } else if (dragState.paintAction === CELL_EMPTY && current === CELL_X) {
+      if (!dragState.snapshotTaken) {
+        pushHistory();
+        dragState.snapshotTaken = true;
+      }
+      state.grid[idx] = CELL_EMPTY;
+      Sound.playClear();
+      updateSingleXCell(idx);
+    }
+  }
+
+  // Board pointer interactions + subtle row/col hover guide
+  elBoard.addEventListener('pointerover', (e) => {
+    if (e.pointerType === 'touch' || dragState.active) return;
+    const cellEl = e.target.closest('.board-cell');
+    if (cellEl) setHoverGuide(Number(cellEl.dataset.idx));
+  });
+
+  elBoard.addEventListener('pointerleave', () => {
+    if (!dragState.active) clearHoverGuide();
+  });
+
+  elBoard.addEventListener('pointerdown', (e) => {
+    if (e.button === 2 || state.finished) return;
+    const cellEl = e.target.closest('.board-cell');
+    if (!cellEl) return;
+    const startIdx = Number(cellEl.dataset.idx);
+
+    dragState.active = true;
+    dragState.pointerId = e.pointerId;
+    dragState.moved = false;
+    dragState.startIdx = startIdx;
+    dragState.visited.fill(0);
+    dragState.snapshotTaken = false;
+    dragState.boardRect = elBoard.getBoundingClientRect();
+    dragState.paintAction = state.grid[startIdx] === CELL_X ? CELL_EMPTY : CELL_X;
+    setHoverGuide(startIdx);
+
+    try {
+      elBoard.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  });
+
+  elBoard.addEventListener('pointermove', (e) => {
+    if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    const idx = getCellIdxFromRect(e.clientX, e.clientY, dragState.boardRect);
+    if (idx === -1) return;
+    setHoverGuide(idx);
+
+    if (!dragState.moved && idx !== dragState.startIdx) {
+      dragState.moved = true;
+      applyDragPaint(dragState.startIdx);
+    }
+    if (dragState.moved) {
+      applyDragPaint(idx);
+    }
+  });
+
+  function endPointer(e) {
+    if (!dragState.active || e.pointerId !== dragState.pointerId) return;
+    const wasMoved = dragState.moved;
+    const startIdx = dragState.startIdx;
+    dragState.active = false;
+    dragState.pointerId = null;
+    dragState.boardRect = null;
+    if (e.pointerType === 'touch') clearHoverGuide();
+
+    if (!wasMoved && startIdx >= 0) {
+      handleCellTap(startIdx);
+    }
+  }
+
+  elBoard.addEventListener('pointerup', endPointer);
+  elBoard.addEventListener('pointercancel', endPointer);
+  elBoard.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const cellEl = e.target.closest('.board-cell');
+    if (cellEl) handleRightClick(Number(cellEl.dataset.idx));
+  });
+
+  // Button Events
+  btnToggleRules.addEventListener('click', () => {
+    saveData.settings.rulesCollapsed = !saveData.settings.rulesCollapsed;
+    persistSave();
+    applyRulesCollapsedUi();
+  });
+
+  btnMode.addEventListener('click', () => {
+    state.directFaceMode = !state.directFaceMode;
+    Sound.playMarkX();
+    btnMode.classList.toggle('is-active-mode', state.directFaceMode);
+    labelMode.textContent = state.directFaceMode ? '얼굴 놓기 ON' : '스마트 탭';
+    showToast(
+      state.directFaceMode
+        ? '얼굴 놓기 ON · 한 번 탭으로 바로 배치!'
+        : '스마트 탭 · 1번 탭 X · 2번 탭 얼굴',
+      'normal',
+      2000
+    );
+  });
+
+  btnHint.addEventListener('click', useHint);
+  btnElim.addEventListener('click', useEliminate);
+  btnUndo.addEventListener('click', undo);
+
+  btnRestart.addEventListener('click', () => {
+    startLevel(state.level, state.customSizeOverride, state.seedSalt);
+    showToast('현재 보드를 처음 상태로 되돌렸어요.', 'normal', 1700);
+  });
+
+  // Modal Events
+  btnLevels.addEventListener('click', () => {
+    buildSizePickerModal();
+    openModal(modalLevels);
+  });
+
+  btnSettings.addEventListener('click', () => {
+    applySettingsToModules();
+    openModal(modalSettings);
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.closeModal);
+      if (target) closeModal(target);
+    });
+  });
+
+  [modalLevels, modalSettings].forEach((backdrop) => {
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal(backdrop);
+    });
+  });
+
+  sizePicker.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pick-size]');
+    if (!btn) return;
+    const pickedSize = Number(btn.dataset.pickSize);
+    closeModal(modalLevels);
+    startLevel(state.level, pickedSize, state.seedSalt + 1);
+    showToast(`${pickedSize} × ${pickedSize} 보드로 새 퍼즐을 만들었어요!`, 'good', 2000);
+  });
+
+  btnLevelJump.addEventListener('click', () => {
+    const targetLevel = Math.max(1, Math.min(999, Number(inputLevelJump.value) || 1));
+    closeModal(modalLevels);
+    startLevel(targetLevel, null, 0);
+  });
+
+  document.querySelectorAll('[data-jump-level]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const lvl = Number(btn.dataset.jumpLevel);
+      closeModal(modalLevels);
+      startLevel(lvl, null, 0);
+    });
+  });
+
+  // Settings Events
+  optAutoX.addEventListener('change', () => {
+    saveData.settings.autoX = optAutoX.checked;
+    recomputeAutoX();
+    persistSave();
+    renderAll();
+  });
+
+  optStrictMode.addEventListener('change', () => {
+    saveData.settings.strictMode = optStrictMode.checked;
+    if (saveData.settings.strictMode) {
+      state.lives = MAX_LIVES;
+    }
+    persistSave();
+    renderAll();
+  });
+
+  optSound.addEventListener('change', () => {
+    saveData.settings.sound = optSound.checked;
+    Sound.setEnabled(optSound.checked);
+    persistSave();
+  });
+
+  shapePicker.addEventListener('click', (e) => {
+    const btn = e.target.closest('.shape-btn');
+    if (!btn) return;
+    saveData.settings.shapeStyle = btn.dataset.shape;
+    saveData.settings.customFaceImage = null;
+    applySettingsToModules();
+    persistSave();
+    renderAll();
+  });
+
+  inputFacePhoto.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const dim = 192;
+        canvas.width = dim;
+        canvas.height = dim;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, dim, dim);
+        saveData.settings.customFaceImage = canvas.toDataURL('image/jpeg', 0.86);
+        applySettingsToModules();
+        persistSave();
+        renderAll();
+        showToast('얼굴 사진이 적용되었어요!', 'good', 2000);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    inputFacePhoto.value = '';
+  });
+
+  btnResetFace.addEventListener('click', () => {
+    saveData.settings.customFaceImage = null;
+    saveData.settings.shapeStyle = 'character';
+    applySettingsToModules();
+    persistSave();
+    renderAll();
+    showToast('기본 캐릭터 얼굴로 복원했어요.', 'normal', 1800);
+  });
+
+  btnResetSave.addEventListener('click', () => {
+    saveData = Storage.reset();
+    state.score = 0;
+    applySettingsToModules();
+    closeModal(modalSettings);
+    startLevel(1, null, 0);
+    showToast('저장 기록을 초기화했어요.', 'normal', 1900);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undo();
+    } else if (e.key === 'Escape') {
+      closeModal(modalLevels);
+      closeModal(modalSettings);
+    }
+  });
+
+  // Boot
+  applySettingsToModules();
+  startLevel(state.level, null, 0);
+
+  // Register offline Service Worker when served over HTTPS / localhost (PWA install support on Galaxy)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})(window);
+
+;(function () {
+  var src = window.HyukAvatar && window.HyukAvatar.DEFAULT_FACE_IMAGE_URL;
+  if (!src) return;
+  document.querySelectorAll('.rm-face-img').forEach(function (img) { img.src = src; });
+})();
+
+</script>
+  </body>
+</html>

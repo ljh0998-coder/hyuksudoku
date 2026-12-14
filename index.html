@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f2ea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="혁스도쿠" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="혁스도쿠 · 얼굴 스도쿠" />
+    <meta property="og:description" content="색깔당 1개, 행·열마다 1개, 인접 불가! 귀여운 얼굴 로직 퍼즐을 풀어보세요." />
+    <meta property="og:image" content="./assets/face.png" />
+    <title>혁스도쿠 · 얼굴 스도쿠</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./assets/face.png" />
+    <link rel="apple-touch-icon" href="./assets/face.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Top Header Bar -->
+      <header class="top-bar">
+        <button id="btn-levels" class="icon-circle-btn" type="button" title="레벨 / 크기 선택" aria-label="레벨 선택">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <div class="stats-group">
+          <div class="stat-item">
+            <span class="stat-label">레벨</span>
+            <span id="stat-level" class="stat-value">1</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-item">
+            <span class="stat-label">점수</span>
+            <span id="stat-score" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <button id="btn-settings" class="icon-circle-btn" type="button" title="설정" aria-label="설정">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Progress Silhouettes & Lives Bar -->
+      <section class="status-row" aria-label="진행 상황 및 목숨">
+        <div id="region-indicators" class="pill-card region-indicators"></div>
+        <div id="lives-bar" class="pill-card lives-bar" aria-label="남은 목숨"></div>
+      </section>
+
+      <!-- Collapsible Rules Strip (Highlights specific violated rule!) -->
+      <section id="rules-card" class="rules-card" aria-label="게임 규칙">
+        <div class="rule-item" data-rule="region">
+          <div class="rule-mini-grid rule-mini-grid--region" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-face"><img src="./assets/face.png" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2"></span>
+            <span class="rm rm-c2"></span>
+          </div>
+          <span class="rule-text">색깔당 얼굴<br />1개</span>
+        </div>
+
+        <div class="rule-item" data-rule="line">
+          <div class="rule-mini-grid rule-mini-grid--line" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2 rm-face"><img src="./assets/face.png" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c2 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c3"></span>
+            <span class="rm rm-c2 rm-x">×</span>
+            <span class="rm rm-c3"></span>
+          </div>
+          <span class="rule-text">행과 열마다<br />얼굴 1개</span>
+        </div>
+
+        <div class="rule-item" data-rule="adjacent">
+          <div class="rule-mini-grid rule-mini-grid--adj" aria-hidden="true">
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c2 rm-face"><img src="./assets/face.png" alt="" class="rm-face-img" /></span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+            <span class="rm rm-c1 rm-x">×</span>
+          </div>
+          <span class="rule-text">얼굴 인접<br />불가</span>
+        </div>
+      </section>
+
+      <!-- Clean Board Toolbar: Size + Timer on left, Controls on right -->
+      <div class="board-meta-bar">
+        <div class="meta-left">
+          <span id="board-size-badge" class="meta-chip">5 × 5</span>
+          <span id="timer-badge" class="meta-chip meta-chip--timer" aria-label="경과 시간">
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10" cy="11" r="6.5" />
+              <path d="M10 7.5V11l2.2 1.4M8 2.5h4" />
+            </svg>
+            <span id="timer-value">0:00</span>
+          </span>
+        </div>
+
+        <div class="meta-actions">
+          <button id="btn-toggle-rules" class="mini-action-btn" type="button" title="규칙 접기/펼치기" aria-expanded="true">
+            규칙 ▴
+          </button>
+          <button id="btn-undo" class="mini-action-btn" type="button" title="실행 취소 (Ctrl+Z)" disabled>
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 7H3V4" />
+              <path d="M3.5 7A6.5 6.5 0 1 1 5 14.5" />
+            </svg>
+            <span>되돌리기</span>
+          </button>
+          <button id="btn-restart" class="mini-action-btn" type="button" title="현재 판 초기화">
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 5v4h-4" />
+              <path d="M15.5 9A6 6 0 1 0 14 14.2" />
+            </svg>
+            <span>초기화</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Puzzle Board + Floating Toast + FX Layer -->
+      <section class="board-frame" aria-label="스도쿠 보드">
+        <div id="toast-floating" class="toast-floating" role="status" aria-live="polite"></div>
+        <div id="puzzle-board" class="puzzle-board" role="grid"></div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+      </section>
+
+      <!-- Bottom 3 Tactile 3D Pillow Action Buttons -->
+      <footer class="bottom-controls">
+        <div class="action-slot">
+          <button id="btn-mode" class="action-circle-btn" type="button" title="클릭 시 얼굴 바로 놓기 모드 전환">
+            <span id="btn-mode-icon" class="action-icon-wrap"></span>
+            <span id="badge-remaining" class="action-badge">5</span>
+          </button>
+          <span id="label-mode" class="action-label">스마트 탭</span>
+        </div>
+
+        <div class="action-slot">
+          <button id="btn-hint" class="action-circle-btn" type="button" title="정답 얼굴 1개 표시">
+            <span class="action-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="38" height="38">
+                <circle cx="32" cy="26" r="19" fill="#FFF4CC" opacity="0.7" />
+                <path d="M32 10c-9.5 0-16.5 6.9-16.5 16 0 6 3.2 10.3 6.5 13.8 1.3 1.4 2.1 3.1 2.4 5h15.2c.3-1.9 1.1-3.6 2.4-5 3.3-3.5 6.5-7.8 6.5-13.8C48.5 16.9 41.5 10 32 10z" fill="#FFD966" stroke="#8A5E3C" stroke-width="2.8" stroke-linejoin="round" />
+                <rect x="24" y="45" width="16" height="5.5" rx="2.7" fill="#E6D5C3" stroke="#8A5E3C" stroke-width="2.2" />
+                <rect x="26.5" y="51" width="11" height="4.5" rx="2.2" fill="#C9B29B" stroke="#8A5E3C" stroke-width="2" />
+                <path d="M25.5 23.5c1.1-3.3 3.4-5.2 6.8-5.7" fill="none" stroke="#FFFDF5" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="51" cy="14" r="3" fill="#F4A8B8" />
+                <circle cx="13" cy="17" r="2.2" fill="#95CF9B" />
+              </svg>
+            </span>
+            <span id="badge-hints" class="action-badge">2</span>
+          </button>
+          <span class="action-label">힌트</span>
+        </div>
+
+        <div class="action-slot">
+          <button id="btn-eliminate" class="action-circle-btn" type="button" title="오답 칸 자동 X 제거">
+            <span class="action-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="38" height="38">
+                <rect x="13" y="13" width="38" height="38" rx="12" fill="#F9E5DE" stroke="#8A5E3C" stroke-width="2.8" />
+                <path d="M24 24 L40 40 M40 24 L24 40" stroke="#D9534F" stroke-width="5.2" stroke-linecap="round" />
+                <path d="M49 9l1.4 3.4L54 13.8l-3.6 1.4L49 18.6l-1.4-3.4-3.6-1.4 3.6-1.4z" fill="#FFD147" stroke="#8A5E3C" stroke-width="1.3" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span id="badge-elim" class="action-badge">2</span>
+          </button>
+          <span class="action-label">오답 제거</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Fullscreen Confetti Overlay -->
+    <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+
+    <!-- Level & Board Size Modal -->
+    <div id="modal-levels" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="levels-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="levels-title">레벨 및 보드 크기</h2>
+          <button class="modal-close" data-close-modal="modal-levels" type="button" aria-label="닫기">×</button>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">원하는 크기로 바로 플레이</div>
+          <div id="size-picker" class="size-grid"></div>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">레벨 바로 이동 (현재 최고 레벨: <span id="highest-level-label">1</span>)</div>
+          <div class="level-jump-row">
+            <input id="input-level-jump" type="number" min="1" max="999" value="1" class="level-input" />
+            <button id="btn-level-jump" type="button" class="btn-primary">이동</button>
+          </div>
+          <div class="preset-levels">
+            <button type="button" class="btn-chip" data-jump-level="1">Lv.1 (5×5)</button>
+            <button type="button" class="btn-chip" data-jump-level="6">Lv.6 (7×7)</button>
+            <button type="button" class="btn-chip" data-jump-level="15">Lv.15 (9×9)</button>
+            <button type="button" class="btn-chip" data-jump-level="199">Lv.199 (10×10)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-title">설정</h2>
+          <button class="modal-close" data-close-modal="modal-settings" type="button" aria-label="닫기">×</button>
+        </div>
+
+        <div class="modal-section setting-list">
+          <label class="setting-row">
+            <span>
+              <strong>자동 X 표시</strong>
+              <small>얼굴을 놓으면 같은 행·열·색깔·인접 칸 자동 X</small>
+            </span>
+            <input id="opt-auto-x" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="setting-row">
+            <span>
+              <strong>도전 모드 (목숨 3개)</strong>
+              <small>끄면 목숨 제한 없이 자유롭게 추리 가능</small>
+            </span>
+            <input id="opt-strict-mode" type="checkbox" class="toggle-switch" checked />
+          </label>
+
+          <label class="setting-row">
+            <span>
+              <strong>효과음</strong>
+              <small>부드러운 탭·정답·클리어 사운드</small>
+            </span>
+            <input id="opt-sound" type="checkbox" class="toggle-switch" checked />
+          </label>
+        </div>
+
+        <div class="modal-section">
+          <div class="section-subtitle">얼굴 스타일 / 다른 사진 교체</div>
+          <div class="shape-picker" id="shape-picker">
+            <button type="button" class="shape-btn" data-shape="character">캐릭터</button>
+            <button type="button" class="shape-btn" data-shape="circle">동그라미</button>
+            <button type="button" class="shape-btn" data-shape="squircle">네모</button>
+            <button type="button" class="shape-btn" data-shape="hexagon">육각형</button>
+          </div>
+
+          <div class="photo-upload-row">
+            <label class="btn-secondary upload-label">
+              다른 사진 선택
+              <input id="input-face-photo" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btn-reset-face" type="button" class="btn-ghost">기본 얼굴로</button>
+          </div>
+        </div>
+
+        <div class="modal-section modal-footer-actions">
+          <button id="btn-reset-save" type="button" class="btn-danger-ghost">저장 기록 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory / Game Over Modal -->
+    <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-card--center">
+        <div id="result-icon" class="result-icon"></div>
+        <h2 id="result-title" class="result-title">레벨 클리어!</h2>
+        <p id="result-desc" class="result-desc">모든 얼굴을 완벽하게 배치했어요.</p>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="result-actions">
+          <button id="btn-result-secondary" type="button" class="btn-secondary hidden">다시 하기</button>
+          <button id="btn-result-primary" type="button" class="btn-primary">다음 레벨</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./src/palette.js"></script>
+    <script src="./src/avatar.js"></script>
+    <script src="./src/sound.js"></script>
+    <script src="./src/storage.js"></script>
+    <script src="./src/puzzleEngine.js"></script>
+    <script src="./src/app.js"></script>
+  </body>
+</html>
