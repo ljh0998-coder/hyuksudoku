@@ -806,7 +806,7 @@
             Sound.playHint();
             renderAll();
             animateCells([idx], 'is-hint-pulse', 1700);
-            showToast('잘못 놓인 얼굴을 X로 수정했어요!', 'good', 2100);
+            showToast('자두가 잘못 놓인 얼굴을 X로 고쳐줬어요! 🐾', 'good', 2200);
             return;
           }
         }
@@ -837,7 +837,7 @@
     spawnSparkles(bestIdx);
     renderAll();
     animateCells([bestIdx], 'is-hint-pulse', 1700);
-    showToast('정답 위치 1개를 알려드렸어요!', 'good', 2000);
+    showToast('자두가 정답 위치 1개를 찾아줬어요! 🐾', 'good', 2100);
   }
 
   function useEliminate() {
@@ -858,7 +858,7 @@
     }
 
     if (safeWrongs.length === 0) {
-      showToast('더 이상 제거할 빈 오답 칸이 없어요!', 'normal', 1900);
+      showToast('보리가 지울 빈 오답 칸이 더 이상 없어요!', 'normal', 1900);
       return;
     }
 
@@ -881,7 +881,7 @@
     btnElim.disabled = state.elimLeft <= 0;
     Sound.playHint();
     animateCells(marked, 'is-hint-pulse', 1700);
-    showToast(`오답 칸 ${countToMark}개를 X로 제거했어요!`, 'good', 2000);
+    showToast(`보리가 오답 칸 ${countToMark}개를 X로 지워줬어요! 🐾`, 'good', 2100);
   }
 
   function undo() {

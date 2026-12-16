@@ -14,7 +14,11 @@ const distDir = path.join(rootDir, 'dist');
 const html = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(rootDir, 'styles.css'), 'utf8');
 const faceB64 = fs.readFileSync(path.join(rootDir, 'assets/face.png')).toString('base64');
+const jaduB64 = fs.readFileSync(path.join(rootDir, 'assets/jadu.png')).toString('base64');
+const boriB64 = fs.readFileSync(path.join(rootDir, 'assets/bori.png')).toString('base64');
 const faceDataUrl = `data:image/png;base64,${faceB64}`;
+const jaduDataUrl = `data:image/png;base64,${jaduB64}`;
+const boriDataUrl = `data:image/png;base64,${boriB64}`;
 
 const scriptFiles = [
   'src/palette.js',
@@ -43,6 +47,8 @@ const bundled = html
   .replace(/<meta\s+property="og:image"[^>]*>\s*/i, '')
   .replace(/<link\s+rel="(?:manifest|icon|apple-touch-icon)"[^>]*>\s*/gi, '')
   .replaceAll('src="./assets/face.png"', 'src=""')
+  .replaceAll('./assets/jadu.png', jaduDataUrl)
+  .replaceAll('./assets/bori.png', boriDataUrl)
   .replace(/<link\s+rel="stylesheet"\s+href="\.\/styles\.css"\s*\/?>/i, `<style>\n${css}\n</style>`)
   .replace(
     /<!-- Scripts -->[\s\S]*?<\/body>/i,

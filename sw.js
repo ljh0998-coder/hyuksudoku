@@ -1,10 +1,12 @@
-const CACHE_NAME = 'hyuksudoku-v2';
+const CACHE_NAME = 'hyuksudoku-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.json',
   './assets/face.png',
+  './assets/jadu.png',
+  './assets/bori.png',
   './src/palette.js',
   './src/avatar.js',
   './src/sound.js',
