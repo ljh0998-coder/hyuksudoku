@@ -679,6 +679,10 @@ body {
   box-shadow: inset 0 2px 5px rgba(99, 67, 50, 0.12);
 }
 
+.dog-avatar--smarttap {
+  background: #f5e6d8;
+}
+
 .dog-avatar--jadu {
   background: radial-gradient(circle at 35% 28%, #f4ecff 0%, #dfd0f7 100%);
 }

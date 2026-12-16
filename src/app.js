@@ -69,7 +69,6 @@
   const btnUndo = document.getElementById('btn-undo');
   const btnRestart = document.getElementById('btn-restart');
   const btnMode = document.getElementById('btn-mode');
-  const btnModeIcon = document.getElementById('btn-mode-icon');
   const labelMode = document.getElementById('label-mode');
   const badgeRemaining = document.getElementById('badge-remaining');
   const btnHint = document.getElementById('btn-hint');
@@ -134,7 +133,6 @@
   let cellEls = [];
   let indicatorEls = [];
   let lastLivesKey = '';
-  let lastModeIconVersion = -1;
   let lastHeaderKey = '';
   let toastTimer = null;
   let resultModalTimer = null;
@@ -523,12 +521,8 @@
     }
   }
 
-  function renderBottomControls(remainingFaces, avatarVer) {
+  function renderBottomControls(remainingFaces) {
     badgeRemaining.textContent = String(remainingFaces);
-    if (lastModeIconVersion !== avatarVer) {
-      lastModeIconVersion = avatarVer;
-      btnModeIcon.innerHTML = Avatar.renderFaceMarkup('button');
-    }
     btnMode.classList.toggle('is-active-mode', state.directFaceMode);
     labelMode.textContent = state.directFaceMode ? '얼굴 놓기 ON' : '스마트 탭';
 
@@ -590,7 +584,7 @@
       }
     }
 
-    renderBottomControls(Math.max(0, n - placedFaces), avatarVer);
+    renderBottomControls(Math.max(0, n - placedFaces));
 
     if (!state.finished && evalRes.isSolved) {
       handleVictory();
