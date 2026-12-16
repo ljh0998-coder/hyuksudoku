@@ -13,6 +13,7 @@
   const Storage = root.HyukStorage;
 
   const MAX_LIVES = 3;
+  const DOUBLE_TAP_MS = 350;
   const CELL_EMPTY = 0;
   const CELL_X = 1;
   const CELL_FACE = 2;
@@ -140,6 +141,13 @@
   let timerInterval = null;
   let guideRow = -1;
   let guideCol = -1;
+  let lastTapIdx = -1;
+  let lastTapTime = 0;
+
+  function resetTapState() {
+    lastTapIdx = -1;
+    lastTapTime = 0;
+  }
 
   // Drag-to-mark-X pointer tracking
   const dragState = {
@@ -339,6 +347,7 @@
       resultModalTimer = null;
     }
     clearHoverGuide();
+    resetTapState();
     elConfettiLayer.textContent = '';
     elFxLayer.textContent = '';
 
@@ -637,7 +646,7 @@
     return { msg: '여기가 아니에요! 다른 논리로 좁혀보세요.', rule: null };
   }
 
-  function attemptPlaceFace(idx) {
+  function attemptPlaceFace(idx, skipHistoryPush = false) {
     const n = state.puzzle.size;
     const r = (idx / n) | 0;
     const c = idx - r * n;
@@ -649,7 +658,7 @@
         state.mistakes++;
         state.lives = Math.max(0, state.lives - 1);
         const diagnosis = diagnoseViolation(r, c);
-        pushHistory();
+        if (!skipHistoryPush) pushHistory();
         state.grid[idx] = CELL_X;
         renderLives();
         updateSingleXCell(idx);
@@ -663,7 +672,7 @@
         return;
       }
 
-      pushHistory();
+      if (!skipHistoryPush) pushHistory();
       state.grid[idx] = CELL_FACE;
       state.lockedMask[idx] = 1;
       state.score += 10;
@@ -675,7 +684,7 @@
       return;
     }
 
-    pushHistory();
+    if (!skipHistoryPush) pushHistory();
     state.grid[idx] = CELL_FACE;
     recomputeAutoX();
     Sound.playPlaceFace();
@@ -688,11 +697,13 @@
     const current = state.grid[idx];
 
     if (current === CELL_FACE && saveData.settings.strictMode && state.lockedMask[idx] === 1) {
+      resetTapState();
       showToast('정답으로 확정된 얼굴이에요!', 'normal', 1500);
       return;
     }
 
     if (current === CELL_EMPTY && state.autoXMask[idx] === 1) {
+      resetTapState();
       if (state.directFaceMode) {
         attemptPlaceFace(idx);
       } else {
@@ -702,6 +713,7 @@
     }
 
     if (state.directFaceMode) {
+      resetTapState();
       if (current === CELL_FACE) {
         pushHistory();
         state.grid[idx] = CELL_EMPTY;
@@ -711,14 +723,36 @@
       } else {
         attemptPlaceFace(idx);
       }
-    } else if (current === CELL_EMPTY) {
+      return;
+    }
+
+    // Smart Tap Mode:
+    // - Quick double-tap (<= DOUBLE_TAP_MS) on the same cell -> place Face
+    // - Single tap on Empty -> mark X
+    // - Paused tap on X -> cancel/clear X back to Empty
+    const now = performance.now();
+    if (idx === lastTapIdx && now - lastTapTime <= DOUBLE_TAP_MS) {
+      resetTapState();
+      attemptPlaceFace(idx, true);
+      return;
+    }
+
+    if (current === CELL_EMPTY) {
       pushHistory();
       state.grid[idx] = CELL_X;
+      lastTapIdx = idx;
+      lastTapTime = now;
       Sound.playMarkX();
       updateSingleXCell(idx);
     } else if (current === CELL_X) {
-      attemptPlaceFace(idx);
+      pushHistory();
+      state.grid[idx] = CELL_EMPTY;
+      lastTapIdx = idx;
+      lastTapTime = now;
+      Sound.playClear();
+      updateSingleXCell(idx);
     } else if (current === CELL_FACE) {
+      resetTapState();
       pushHistory();
       state.grid[idx] = CELL_EMPTY;
       recomputeAutoX();
@@ -729,6 +763,7 @@
 
   function handleRightClick(idx) {
     if (state.finished) return;
+    resetTapState();
     const current = state.grid[idx];
     if (current === CELL_FACE && saveData.settings.strictMode && state.lockedMask[idx] === 1) {
       return;
@@ -851,6 +886,7 @@
 
   function undo() {
     if (state.history.length === 0 || state.finished) return;
+    resetTapState();
     const prev = state.history.pop();
     state.grid = prev.grid;
     state.lockedMask = prev.lockedMask;
@@ -980,6 +1016,7 @@
 
   function applyDragPaint(idx) {
     if (state.finished || idx < 0 || dragState.visited[idx] === 1) return;
+    resetTapState();
     dragState.visited[idx] = 1;
 
     const current = state.grid[idx];
@@ -1085,15 +1122,16 @@
 
   btnMode.addEventListener('click', () => {
     state.directFaceMode = !state.directFaceMode;
+    resetTapState();
     Sound.playMarkX();
     btnMode.classList.toggle('is-active-mode', state.directFaceMode);
     labelMode.textContent = state.directFaceMode ? '얼굴 놓기 ON' : '스마트 탭';
     showToast(
       state.directFaceMode
         ? '얼굴 놓기 ON · 한 번 탭으로 바로 배치!'
-        : '스마트 탭 · 1번 탭 X · 2번 탭 얼굴',
+        : '스마트 탭 · 탭: X 토글 · 빠르게 더블탭: 얼굴',
       'normal',
-      2000
+      2200
     );
   });
 
